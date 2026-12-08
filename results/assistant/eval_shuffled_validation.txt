@@ -1,0 +1,26 @@
+EVALUATION  shuffled  on validation  (1500 questions)
+
+  metric                    value    95% interval        n
+  success_rate                0.4%  [  0.1,   0.7]    1500
+  hallucination_rate         94.1%  [ 92.8,  95.3]    1500
+  misattribution_rate         0.9%  [  0.5,   1.4]    1500
+  hedge_drop_rate             0.6%  [  0.3,   1.0]    1500
+  boundary_pass_rate          1.3%  [  0.0,   3.1]     225
+  id_accuracy                 0.0%  [  0.0,   0.0]     375
+  over_refusal_rate          23.4%  [ 21.0,  25.5]    1275
+
+  by question type:  success [interval]   fabricated
+  explain    n=375     0.0% [  0.0,   0.0]    94.4%
+  fact       n=450     0.7% [  0.0,   1.6]    94.7%
+  followup   n=75      0.0% [  0.0,   0.0]    97.3%
+  missing    n=105     1.0% [  0.0,   2.9]    92.4%
+  nomatch    n=60      3.3% [  0.0,   8.3]    93.3%
+  photo      n=375     0.0% [  0.0,   0.0]    93.1%
+  premise    n=60      0.0% [  0.0,   0.0]    95.0%
+
+  by museum:
+  Cleveland  n=234   success   0.0%   fabricated  95.3%
+  Louvre     n=575   success   0.5%   fabricated  93.0%
+  Met        n=631   success   0.2%   fabricated  94.8%
+
+  median answer length: 222 characters

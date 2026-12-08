@@ -1,0 +1,28 @@
+Text retrieval (BM25 + object numbers) - validation questions without a photo
+69,250 cards indexed in 7.8 s; 1.99 ms per question
+
+Is the question's own record among the first 1 / 3 / 5 hits?
+
+type           n      @1      @3      @5
+explain      375   0.955   0.987   0.992
+fact         450   0.956   0.991   0.998
+followup      56   0.946   0.982   1.000
+missing      105   0.971   0.990   0.990
+premise       60   0.933   0.983   1.000
+all         1046   0.955   0.989   0.995
+
+Questions that write an object number: 908; the number led to the right card in 902.
+
+Why decide() has no score cut-off (best-hit score):
+  good questions without a number: {'n': 138, 'min': 11.3, 'p10': 19.1, 'median': 33.5, 'p90': 55.4, 'max': 101.0}
+  out-of-scope questions (nomatch):  {'n': 29, 'min': 0.0, 'p10': 7.5, 'median': 11.0, 'p90': 15.5, 'max': 18.1}
+  the two ranges overlap, so a cut-off would refuse good questions; the model says 'the records do not cover this'.
+
+First misses (the right card is not in the first 5):
+  [fact] Could you give me the measurements of the “Storage Jar”?  | gold cleveland:101372  | got ['met:571626', 'met:558361', 'met:544898']
+  [explain] What's the “tool ; pick” all about?  | gold louvre:cl010030570  | got ['met:548919', 'met:568553', 'met:548773']
+  [explain] Could you describe the “Relief of a King” for a visitor?  | gold cleveland:101366  | got ['met:558344', 'met:561593', 'met:544482']
+  [explain] What can you tell me about the “Amulet Plaque”?  | gold met:550944  | got ['met:552938', 'met:552883', 'met:726467']
+  [missing] What does the museum say about the “Black-Topped Bowl”?  | gold cleveland:101394  | got ['met:558260', 'met:557616', 'met:551845']
+
+cards sha c4a8dfe4f2d03166  examples sha 220b705149735d32

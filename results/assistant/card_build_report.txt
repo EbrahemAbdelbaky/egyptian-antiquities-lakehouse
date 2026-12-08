@@ -1,0 +1,27 @@
+cards built: 69,250   errors: 0   seconds: 14
+
+Cleveland: 1,381
+Cleveland: has a not-recorded field: 1,381
+Cleveland: ruler shown: 96
+Cleveland: site approximate: 3
+Louvre: 39,710
+Louvre: has a not-recorded field: 39,710
+Louvre: has an English line: 39,681
+Louvre: ruler shown: 4,607
+Louvre: site approximate: 2,847
+Louvre: site with coordinates: 6,567
+Met: 28,159
+Met: has a not-recorded field: 27,998
+Met: ruler shown: 9,582
+Met: site approximate: 5,817
+Met: site with coordinates: 12,156
+
+cleaning rules applied:
+  4,710 x tag separator '|' shown as '; '
+  4,433 x empty-list marker '[]' treated as empty
+  1,381 x Gold medium had a '; []' leftover; rebuilt from the raw technique field
+
+share of objects with a value, per museum (what 'not in this dataset' is computed from):
+  Met: material 100.0%, dimensions 81.6%, description 0.0%, provenance 0.0%, credit line 99.5%, culture 0.0%, inscriptions 0.0%, creator 1.9%, date 99.9%, place 100.0%, on view 73.5%
+  Cleveland: material 100.0%, dimensions 98.3%, description 31.4%, provenance 74.3%, credit line 100.0%, culture 100.0%, inscriptions 3.9%, creator 0.1%, date 100.0%, place 100.0%, on view 21.6%
+  Louvre: material 0.0%, dimensions 0.0%, description 0.0%, provenance 0.0%, credit line 0.0%, culture 0.0%, inscriptions 0.0%, creator 0.1%, date 80.3%, place 35.4%, on view 100.0%

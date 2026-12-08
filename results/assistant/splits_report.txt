@@ -1,0 +1,17 @@
+objects: 69,250   lots: 1,727
+
+objects per museum and split:
+  cleveland train  1,105 (80.0%)  validation    138 (10.0%)  test    138 (10.0%)
+  louvre    train 31,768 (80.0%)  validation  3,971 (10.0%)  test  3,971 (10.0%)
+  met       train 22,527 (80.0%)  validation  2,816 (10.0%)  test  2,816 (10.0%)
+  all       train 55,400 (80.0%)  validation  6,925 (10.0%)  test  6,925 (10.0%)
+
+lot size: median 4, 95th percentile 118, largest 2390 (met|10.130)
+
+shown photos / objects with a shown photo per split:
+  train       62,728 / 35,357
+  validation   9,094 /  4,619
+  test         8,985 /  4,880
+
+seed 1   fractions {'train': 0.8, 'validation': 0.1, 'test': 0.1}
+test set not frozen yet (run with --freeze when you are happy with the split)

@@ -1,0 +1,59 @@
+# config.toml - every path and switch of the assistant pipeline lives here.
+# Use forward slashes (they work on Windows). Nothing in the code has a path in it.
+
+[paths]
+gold_flat      = "C:/Users/ebrahem/OneDrive/Desktop/egyptain lakehouse/2_Flattened_Gold_Layer_Dataset/gold_flat_artifact.csv"
+map_reign      = "C:/Users/ebrahem/OneDrive/Desktop/egyptain lakehouse/1_Gold_Layer_Datasets/map_reign_to_ruler.csv"
+met_raw        = "D:/data/bronze/met_objects_clean.tsv"
+cleveland_raw  = "D:/data/bronze/cleveland_objects.csv"
+louvre_raw     = "D:/data/bronze/louvre_objects.csv"
+louvre_titles  = "D:/gold_app/viewer/data/louvre_title_full_en.csv"
+photo_index    = "D:/data/bronze/embeddings_all/dinov2-base_index.csv"   # one row per photo file; same order as the fingerprints
+louvre_credits = "D:/data/bronze/louvre_photos/louvre_image_credits.csv"
+out_dir        = "D:/gold_app/assistant/data"
+
+[louvre]
+# date the Louvre file was loaded into Bronze (Bronze load log); printed on every Louvre location line
+data_loaded = "13 Nov 2026"
+
+[images]
+# Which museums' photos the app may SHOW (and that training may use). One switch per museum.
+# Louvre is on: the university gave permission (decision D6, 7 Dec 2026).
+show = { Met = true, Cleveland = true, Louvre = true }
+# two photos of the same object whose perceptual hashes differ by this many bits or fewer are one picture
+near_duplicate_bits = 4
+# Photos in the Louvre list whose credit names another institution (Nantes, Warsaw, Rennes ...).
+# Decision 7 Dec 2026: they are shown like the others, each with its own credit line (which names that institution).
+# Set false to hide them.
+show_other_holders = true
+
+[split]
+# Objects are split by LOT (see splitlib.py). Change nothing here after the test set is frozen.
+seed       = 1
+train      = 0.8
+validation = 0.1
+test       = 0.1
+
+[examples]
+# Step 1.10 - the example generator (build_examples.py). Every number here is a choice, changed here only.
+# Same seed + same cards + same settings = byte-identical files (data_version in examples_manifest.json proves it).
+seed = 7
+# how many conversations per split (the plan: 12,000 / 1,500 / 2,000)
+counts = { train = 12000, validation = 1500, test = 2000 }
+# share of each question type (boundary cases = missing + premise + nomatch = 15%)
+mix = { fact = 0.30, explain = 0.25, photo = 0.25, missing = 0.07, premise = 0.04, nomatch = 0.04, followup = 0.05 }
+# share of each museum among the examples (the Louvre has most cards but few photos with a credit line)
+museum_weights = { Met = 0.45, Louvre = 0.40, Cleveland = 0.15 }
+# how many record cards the model is shown (the right one + look-alikes from the SAME split)
+context_sizes_text  = { "1" = 0.30, "2" = 0.20, "3" = 0.35, "4" = 0.15 }
+context_sizes_photo = { "2" = 0.10, "3" = 0.50, "4" = 0.40 }
+# what the "no match" examples are made of
+nomatch_mix = { offtopic = 0.20, general = 0.10, elsewhere = 0.20, nomatch_photo = 0.25, blurry = 0.20, outside_photo = 0.05 }
+# Optional inputs. Empty = not used.
+# A folder of photos of objects that are NOT in the collection (a bus, a cat, a modern statue) - your own or free-licence.
+# While it is empty, the "outside photo" share (5%) goes to the blurry/cropped/dark kind.
+outside_photos_dir = ""
+# Answers written by a larger model for the "explain" examples (the file that comes back from --export-requests).
+drafts_file = ""
+# Phase 2 output: for every card, its nearest look-alike cards by image / text embedding. Empty = look-alikes by word overlap.
+neighbours_file = ""

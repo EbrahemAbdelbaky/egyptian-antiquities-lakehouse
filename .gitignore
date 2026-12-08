@@ -7,3 +7,13 @@
 # local settings and secrets
 .env
 *.pfx
+
+# python and local files
+__pycache__/
+*.pyc
+.pytest_cache/
+*.npz
+*.pt
+*.safetensors
+*.log
+model_debug.txt

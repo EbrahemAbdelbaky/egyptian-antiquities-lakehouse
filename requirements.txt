@@ -1,0 +1,20 @@
+# Python 3.14 was used. Install what you need for the part you run.
+# data, models and viewer
+numpy
+pandas
+scikit-learn
+joblib
+pillow
+psutil
+# photo model, Egyptian check, assistant (frozen DINOv2 / CLIP features, Gemma 4 E4B with a LoRA adapter)
+torch
+transformers
+peft
+accelerate
+safetensors
+huggingface_hub
+# fine-tuning notebooks only (Colab / Kaggle)
+# unsloth
+# trl
+# tests
+pytest

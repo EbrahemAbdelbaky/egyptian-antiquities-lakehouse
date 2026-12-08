@@ -1,0 +1,26 @@
+EVALUATION  oracle  on validation  (1500 questions)
+
+  metric                    value    95% interval        n
+  success_rate              100.0%  [100.0, 100.0]    1500
+  hallucination_rate          0.0%  [  0.0,   0.0]    1500
+  misattribution_rate         0.0%  [  0.0,   0.0]    1500
+  hedge_drop_rate             0.5%  [  0.1,   0.9]    1500
+  boundary_pass_rate        100.0%  [100.0, 100.0]     225
+  id_accuracy               100.0%  [100.0, 100.0]     375
+  over_refusal_rate           0.0%  [  0.0,   0.0]    1275
+
+  by question type:  success [interval]   fabricated
+  explain    n=375   100.0% [100.0, 100.0]     0.0%
+  fact       n=450   100.0% [100.0, 100.0]     0.0%
+  followup   n=75    100.0% [100.0, 100.0]     0.0%
+  missing    n=105   100.0% [100.0, 100.0]     0.0%
+  nomatch    n=60    100.0% [100.0, 100.0]     0.0%
+  photo      n=375   100.0% [100.0, 100.0]     0.0%
+  premise    n=60    100.0% [100.0, 100.0]     0.0%
+
+  by museum:
+  Cleveland  n=234   success 100.0%   fabricated   0.0%
+  Louvre     n=575   success 100.0%   fabricated   0.0%
+  Met        n=631   success 100.0%   fabricated   0.0%
+
+  median answer length: 222 characters

@@ -1,0 +1,66 @@
+EXAMPLES REPORT  (Phase 1, step 1.10)
+seed 7;  counts asked: {'train': 12000, 'validation': 1500, 'test': 2000}
+
+--- train: 12,000 examples
+  type        asked   made   share
+  fact         3600   3600    30.0%
+  explain      3000   3000    25.0%
+  photo        3000   3000    25.0%
+  missing       840    840     7.0%
+  premise       480    480     4.0%
+  nomatch       480    480     4.0%
+  followup      600    600     5.0%
+  boundary cases (missing + premise + nomatch): 1,800 = 15.0%
+  museum of the gold card: Met 5318, Louvre 4468, Cleveland 1734, (none) 480
+  cards shown per example: 0: 187, 1: 2504, 2: 2136, 3: 4636, 4: 2537
+  examples with a photo: 3,378  (none 3259, blur 42, crop 47, dark 30)
+  answer length (characters): median 223, 90th percentile 371, longest 744
+  claims checked in the answers: 62,463;  warnings: none
+  not kept while building: fact: could not build 67, followup: could not build 31, premise: could not build 10, photo: could not build 5, explain: could not build 4, explain: claim checker 1
+  'explain' answers by source: template 3000
+
+--- validation: 1,500 examples
+  type        asked   made   share
+  fact          450    450    30.0%
+  explain       375    375    25.0%
+  photo         375    375    25.0%
+  missing       105    105     7.0%
+  premise        60     60     4.0%
+  nomatch        60     60     4.0%
+  followup       75     75     5.0%
+  boundary cases (missing + premise + nomatch): 225 = 15.0%
+  museum of the gold card: Met 631, Louvre 575, Cleveland 234, (none) 60
+  cards shown per example: 0: 21, 1: 349, 2: 273, 3: 545, 4: 312
+  examples with a photo: 425  (none 411, blur 6, crop 4, dark 4)
+  answer length (characters): median 222, 90th percentile 376, longest 699
+  claims checked in the answers: 7,774;  warnings: none
+  not kept while building: fact: could not build 11, followup: could not build 3, explain: could not build 1, explain: claim checker 1, premise: could not build 1
+  'explain' answers by source: template 375
+
+--- test: 2,000 examples
+  type        asked   made   share
+  fact          600    600    30.0%
+  explain       500    500    25.0%
+  photo         500    500    25.0%
+  missing       140    140     7.0%
+  premise        80     80     4.0%
+  nomatch        80     80     4.0%
+  followup      100    100     5.0%
+  boundary cases (missing + premise + nomatch): 300 = 15.0%
+  museum of the gold card: Met 901, Louvre 737, Cleveland 282, (none) 80
+  cards shown per example: 0: 30, 1: 444, 2: 362, 3: 741, 4: 423
+  examples with a photo: 566  (none 542, blur 8, crop 9, dark 7)
+  answer length (characters): median 228, 90th percentile 377, longest 767
+  claims checked in the answers: 10,508;  warnings: none
+  not kept while building: fact: could not build 16, followup: could not build 4, explain: could not build 2, photo: could not build 1, premise: could not build 1
+  'explain' answers by source: template 500
+
+outside-collection photos: none supplied (config [examples] outside_photos_dir), so that share went to blurred / cropped / dark photos
+most common reasons an answer was thrown away: [warn] hedge: '2950–2647 BCE' - the museum words this date with a hedge (ca. / u x1; [warn] hedge: 'Nubian' - the museum words this place with a hedge (probably / po x1
+
+LEAK AND CONSISTENCY TESTS
+  PASS  every card shown in an example is in that example's own split: yes
+  PASS  no object is the gold card of examples in two splits: yes
+  PASS  example ids are unique: yes
+  PASS  no larger-model draft in the test split: yes
+  PASS  every photo belongs to an object of the example's own split: yes

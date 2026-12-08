@@ -1,0 +1,5 @@
+Fonts embedded in this viewer (Latin subsets, converted to WOFF so the page works offline):
+- Lora (Cyreal), SIL Open Font License 1.1
+- Carlito (tyPoland, Lukasz Dziedzic; metric-compatible with Calibri), SIL Open Font License 1.1, Reserved Font Name "Carlito"
+Before publishing the project publicly, check these licences again at their sources (fonts.google.com, github.com/googlefonts/carlito).
+The Egyptian motifs (winged sun disc, eye of Horus, ankh, feather, cubit rod, scarab, lotus frieze, stars) are drawn by hand in SVG for this project; no outside artwork is used.

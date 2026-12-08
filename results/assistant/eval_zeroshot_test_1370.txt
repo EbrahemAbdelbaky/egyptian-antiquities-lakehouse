@@ -1,0 +1,30 @@
+EVALUATION  zs1370  on test  (1370 questions)   [SUBSET: 1370 of 2000 questions]
+
+  metric                    value    95% interval        n
+  success_rate               65.7%  [ 63.1,  68.1]    1370
+  hallucination_rate          1.4%  [  0.8,   2.1]    1370
+  misattribution_rate        12.8%  [ 11.1,  14.5]    1370
+  hedge_drop_rate             1.1%  [  0.6,   1.7]    1370
+  boundary_pass_rate         48.4%  [ 41.9,  55.3]     215
+  id_accuracy                32.0%  [ 27.2,  36.8]     353
+  over_refusal_rate           0.2%  [  0.0,   0.4]    1155
+
+  by question type:  success [interval]   fabricated
+  explain    n=342    75.7% [ 71.3,  80.4]     1.2%
+  fact       n=395    92.9% [ 90.1,  95.4]     0.3%
+  followup   n=65     92.3% [ 84.6,  98.5]     3.1%
+  missing    n=99     76.8% [ 68.7,  84.8]     3.0%
+  nomatch    n=64     32.8% [ 21.9,  45.3]     0.0%
+  photo      n=353    31.2% [ 26.6,  36.0]     1.4%
+  premise    n=52     13.5% [  5.8,  23.1]     7.7%
+
+  by museum:
+  Cleveland  n=192   success  63.5%   fabricated   2.6%
+  Louvre     n=502   success  71.3%   fabricated   1.0%
+  Met        n=612   success  65.2%   fabricated   1.5%
+
+  median answer length: 191 characters
+
+  paired comparison with preds_finetuned_test.jsonl (this system minus the other, same questions):
+    success      -22.1 points  [-24.6, -19.5]  n=1370  (the interval excludes 0)
+    fabricated    +1.4 points  [+0.8, +2.1]  n=1370  (the interval excludes 0)

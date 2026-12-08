@@ -1,0 +1,40 @@
+W1 - WIDER WIKIDATA RULERS EXPORT  (replaces wikidata_pharaohs.csv)
+
+WHY
+  The first export took only the people whose "position held" (P39) or "occupation" (P106) is "pharaoh" (Q37110).
+  The diagnostic query showed that Wikidata records many kings differently:
+    Amenhotep I (Q157966)   position held = "18th dynasty pharaoh" and "pharaoh in the New Kingdom";  noble title (P97) = pharaoh (Q37110)
+    Amenemhat I (Q18771)    position held = Q110550681 (a dynasty position);                         noble title (P97) = pharaoh (Q37110)
+    Trajan, Commodus        position held = Roman emperor (Q842606)   (not "pharaoh" at all)
+  So these kings were outside the 509 rows. The new query adds three more ways to reach them.
+
+THE QUERY  (paste in https://query.wikidata.org and press Run)
+------------------------------------------------------------------------------------------
+SELECT ?item ?itemLabel ?itemDescription
+       (GROUP_CONCAT(DISTINCT ?alt; separator = ", ") AS ?itemAltLabel)
+WHERE {
+  { ?item wdt:P97  wd:Q37110 }                 # noble title = pharaoh   (Amenhotep I, Amenemhat I ...)
+  UNION { ?item wdt:P39  wd:Q37110 }           # position held = pharaoh (the first export)
+  UNION { ?item wdt:P106 wd:Q37110 }           # occupation = pharaoh    (the first export)
+  UNION { ?item wdt:P39/wdt:P279* wd:Q37110 }  # a position that is a kind of pharaoh ("18th dynasty pharaoh")
+  UNION { ?item wdt:P39  wd:Q842606 }          # Roman emperors (Nero, Augustus, Trajan ... they are named on Egyptian objects)
+  ?item wdt:P31 wd:Q5 .                        # people only
+  OPTIONAL { ?item skos:altLabel ?alt . FILTER(LANG(?alt) = "en") }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+}
+GROUP BY ?item ?itemLabel ?itemDescription
+------------------------------------------------------------------------------------------
+  Same 4 columns as before: item, itemLabel, itemDescription, itemAltLabel   (alternative names joined with ", " as before).
+
+STEPS
+  1. In the query service press Download > "CSV file".  (If the query times out, press Run again once; if it fails again, send me the message.)
+  2. In D:\data\bronze\ rename the old file  wikidata_pharaohs.csv  to  wikidata_pharaohs_v1.csv  (keep it as the archive of the first export).
+  3. Save the new download as  D:\data\bronze\wikidata_pharaohs.csv
+  4. Open bronze_egypt\E03_load_all_egypt.sql, change the line   DECLARE @only SYSNAME = NULL;   to   DECLARE @only SYSNAME = N'wikidata_pharaohs_raw';   and run it.
+     (the loader renames the old table to wikidata_pharaohs_raw_old_<date>, E07 cleans it later)
+  5. Check in SSMS (EgyptianLakehouse_v2):
+        SELECT COUNT(DISTINCT [item]) AS rulers FROM bronze.wikidata_pharaohs_raw;                       -- was 509, expect about 800 or more
+        SELECT [item], [itemLabel] FROM bronze.wikidata_pharaohs_raw WHERE [item] LIKE N'%/Q157966' OR [item] LIKE N'%/Q18771' OR [item] LIKE N'%/Q1425';
+                                                                                                          -- Amenhotep I, Amenemhat I, Trajan must be there
+  6. Then run, in this order:  silver_v2\S_ALL_silver.sql  ->  gold\G_ALL_gold.sql  ->  lab\D5_gold_hierarchy.sql  -> one backup.
+     (S_ALL_silver rebuilds the ruler tables and the Met and Louvre links with the new list.)

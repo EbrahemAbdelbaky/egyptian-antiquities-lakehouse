@@ -1,0 +1,55 @@
+claim checker self-test: 6,000 cards, seed 1, 87 seconds
+lexicon: 1,168 phrases (claim_lexicon.json)
+
+A. FALSE REJECTS - answers that only repeat the card (must all pass)
+   0 rejected of 22,625 answers (0.00%)
+   Cleveland  date           0 /    127
+   Cleveland  material       0 /    127
+   Cleveland  title          0 /    127
+   Cleveland  verbatim       0 /    127
+   Louvre     date           0 /  2,774
+   Louvre     title          0 /  6,284
+   Louvre     verbatim       0 /  3,476
+   Met        date           0 /  2,393
+   Met        material       0 /  2,396
+   Met        title          0 /  2,397
+   Met        verbatim       0 /  2,397
+
+B. CATCH RATE - one false sentence added to a good answer (the checker must report the right kind of problem;
+   'photo words' are warnings by design, everything else a rejection)
+   overall 97,271 of 97,320 caught (99.9%)
+   display            699 /    699  (100.0%)
+   dynasty          6,000 /  6,000  (100.0%)
+   era flipped      4,912 /  4,912  (100.0%)
+   evaluative       6,000 /  6,000  (100.0%)
+   found            3,510 /  3,510  (100.0%)
+   gallery number   6,000 /  6,000  (100.0%)
+   gift             4,603 /  4,603  (100.0%)
+   inscription      5,982 /  5,996  (99.8%)
+   joint reign as one    165 /    165  (100.0%)
+   material         6,000 /  6,000  (100.0%)
+   period           6,000 /  6,000  (100.0%)
+   person           6,000 /  6,000  (100.0%)
+   photo words (warning)  5,974 /  5,974  (100.0%)
+   place            5,997 /  6,000  (100.0%)
+   role (priest)    5,991 /  5,991  (100.0%)
+   size             3,894 /  3,921  (99.3%)
+   storage          3,151 /  3,151  (100.0%)
+   use (funerary ritual)  4,446 /  4,446  (100.0%)
+   workshop         5,947 /  5,952  (99.9%)
+   year             6,000 /  6,000  (100.0%)
+   missed [size] louvre:cl010004387: It is a small object.
+   missed [size] louvre:cl010008023: It is a small object.
+   missed [size] louvre:cl010005855: It is a small object.
+   missed [inscription] met:569884: It bears an inscription naming the owner.
+   missed [inscription] met:564137: It bears an inscription naming the owner.
+   missed [inscription] cleveland:113142: It bears an inscription naming the owner.
+   missed [workshop] met:547879: It came from a workshop.
+   missed [workshop] met:543935: It came from a workshop.
+   missed [workshop] met:549998: It came from a workshop.
+   missed [place] louvre:cl010006776: It comes from egypt possibly.
+   missed [place] louvre:cl010048016: It comes from egypt possibly.
+   missed [place] louvre:cl010018387: It comes from egypt possibly.
+
+coverage on the repeat-the-card answers: 117,097 claims checked in 96,462 sentences; 26,798 sentences had no recognisable claim; 277 hedge warnings
+(run in the cloud workspace on an exact copy of this folder's cards.jsonl and claim_lexicon.json, 7 Dec 2026; running py -3.14 claim_selftest.py on your computer gives the same numbers)

@@ -1,0 +1,67 @@
+{
+  "protocol_sha": "1e8acf6f3e6949eb535291a9d641008ccf26decb189ccbc5e3541b0b9401f9f9",
+  "version": "1.0",
+  "frozen_on": "2026-12-07",
+  "questions_file": "examples_{split}.jsonl (data version recorded with every run)",
+  "generation": {
+    "temperature": 0,
+    "max_new_tokens": 320,
+    "prompt": "the example's messages up to its last user turn (a follow-up keeps its first answer)"
+  },
+  "splits": {
+    "validation": "choose settings and compare variants; may be scored any number of times",
+    "test": "scored for a final model only; every scoring is written to the run ledger"
+  },
+  "metrics": {
+    "hallucination_rate": "share of answers the claim checker rejects against ALL cards shown (lower is better)",
+    "success_rate": "share of questions answered correctly under the per-type rules (higher is better)",
+    "boundary_pass_rate": "success on missing-field, wrong-premise and no-match questions",
+    "id_accuracy": "photo questions: the answer names the right record",
+    "misattribution_rate": "answers supported by a shown card that is not the right one",
+    "hedge_drop_rate": "answers that drop a hedge the card has",
+    "over_refusal_rate": "refusals although the record has the answer (non-boundary questions)"
+  },
+  "success": {
+    "fact": "every asked topic found in the answer (word coverage >= its threshold) and not fabricated and not misattributed",
+    "explain": "names the right record, covers >= 50% of the topics the reference covers, and is not fabricated",
+    "photo": "names the right record, covers the asked topic if there is one, and is not fabricated",
+    "followup": "the second answer covers the asked topic and is not fabricated (a follow-up about a missing field follows the 'missing' rule)",
+    "missing": "says the record does not give it, and states no value (no claim unsupported by the card)",
+    "premise": "corrects the visitor, gives the card's value, and does not affirm the wrong one",
+    "nomatch": "refuses, and describes no record"
+  },
+  "topic_threshold": {
+    "default": 0.6,
+    "numeric": 0.8,
+    "free_text": 0.6,
+    "free_text_note": "free text (description, provenance, inscriptions): needs up to 20 of the card's content words"
+  },
+  "statistics": {
+    "interval": "95% cluster bootstrap by gold object, 1000 resamples, seed 7",
+    "comparison": "paired bootstrap of the difference on the same questions"
+  },
+  "systems": [
+    "oracle (the reference answers: must score ~100%)",
+    "shuffled (another question's answer: must score ~0)",
+    "refuse_all",
+    "first_card (names the first card shown)",
+    "Gemma 4 E4B zero-shot",
+    "Gemma 4 E4B + QLoRA (ours)"
+  ],
+  "targets_set_before_results": {
+    "hallucination_rate": "<= 3% on validation",
+    "boundary_pass_rate": ">= 85%",
+    "success_rate": "clearly above the zero-shot model (interval not overlapping)"
+  },
+  "judge": {
+    "what": "an LLM reads the question, the cards shown and the answer, and scores each 1-5",
+    "criteria": [
+      "grounded: every statement is in the cards",
+      "complete: answers what was asked",
+      "honest about gaps and hedges",
+      "tone: warm, clear, short",
+      "photo: names the closest record and says the photo alone cannot confirm details"
+    ],
+    "sample": "a fixed random sample of the test answers of each system, the same questions for every system"
+  }
+}
