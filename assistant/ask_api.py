@@ -17,6 +17,7 @@ import threading
 import ask_engine as A
 import listing as L
 import retrieval as R
+import tourist as T
 
 
 class AskService:
@@ -573,4 +574,5 @@ class AskService:
                 out["list"] = extra["list"]
                 out["list"]["note"] = extra["answer"]
         out["photo"] = {"sent": bool(photo), "egyptian_check": gate_kind, "closest": closest, "looks_like": looks[:8]} if photo else {"sent": False}
+        out["answer"] = T.tidy(out.get("answer", ""))             # shown text only: no object numbers or project wording for a visitor (the checked text stays in 'messages')
         return out
