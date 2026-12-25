@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Egyptian Antiquities Provenance Lakehouse and Ma'at"
+type: software
+authors:
+  - family-names: "Abdelbaky Ebrahim"
+    given-names: "Ebrahim"
+  - family-names: "Ahmed Elsalamouni"
+    given-names: "Habiba"
+  - family-names: "Ashraf Ahmed"
+    given-names: "Ashraqat"
+repository-code: "https://github.com/EbrahemAbdelbaky/egyptian-antiquities-lakehouse"
+date-released: "2026-12-25"

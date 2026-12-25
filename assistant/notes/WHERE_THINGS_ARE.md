@@ -11,7 +11,7 @@
 | Desktop\egyptain lakehouse\1_Gold_Layer_Datasets, 2_Flattened_Gold_Layer_Dataset | Gold CSV files | read only |
 | D:\data\bronze\ | raw Met / Cleveland / Louvre files, photos (images, images_extra), fingerprints (embeddings_all), louvre_photos\louvre_image_credits.csv | read only |
 | D:\gold_app\viewer\data\ | Louvre title translation | read only |
-| D:\gold_app\PROJECT_MAP.md, viewer\README.txt | the project map and the Viewer notes | read only |
+| D:\gold_app\PROJECT_MAP.md, viewer\notes\viewer_guide.txt | the project map and the Viewer notes | read only |
 
 ## 2. The cloud workspace (temporary, where the code is first written and tested)
 - /home/claude/assistant : working copy. Holds the 199 MB cards.jsonl built there; your computer builds its own.

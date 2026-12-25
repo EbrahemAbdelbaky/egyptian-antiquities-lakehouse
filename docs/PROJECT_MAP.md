@@ -46,7 +46,7 @@ have a newer copy were removed (to the Recycle Bin) on 4 December; nothing in th
 
 | Folder | What | Status |
 |---|---|---|
-| `viewer\` | the Image Lab: `Viewer.py`, `Depth3D.py`, `static\`, `data\`, `tools\`, `README.txt` (the one description of every screen and number) | live. Since 4 Dec 2026 Identify shows one answer per line (the head's) with the five closest objects as the evidence |
+| `viewer\` | the Image Lab: `Viewer.py`, `Depth3D.py`, `static\`, `data\`, `tools\`, `notes\viewer_guide.txt` (the one description of every screen and number) | live. Since 4 Dec 2026 Identify shows one answer per line (the head's) with the five closest objects as the evidence |
 | `gold_explorer\` | the Flutter Gold Explorer (`lib\`, `assets\`, `web\`); `build\` and `.dart_tool\` are made by Flutter | live |
 | `image_head_output\` | the final head (`image_head_final.joblib`, reads DINOv2 + CLIP-L/14 side by side), report, confidence table, era suggestions for undated Louvre objects, per-museum labels, `RUN_INFO.txt` | live: the Viewer reads it (`--head`; it also needs `--clip-emb`) |
 | `image_head_both\` | the output of the full `--features both` run: identical files to `image_head_output\` | duplicate; safe to delete (kept until you decide) |
@@ -77,7 +77,7 @@ Removed on 4 Dec 2026 (all have a newer copy): `image_model_output` (replaced by
 
 `images\` and `web\` (photos), `gate_jobs.csv`, `gate_images.csv`, `web_exclude.csv`, `gate_data_report.txt`; fingerprints `embeddings\` (gate v2), `embeddings_web\` (web test), `embeddings_zs_l14\`, `embeddings_trial\` (gate v1 only); prompt banks `prompt_bank_l14.npz` (**used by v2**), `prompt_bank_b16.npz` and `prompt_bank_l14_mirror.npz` (not used by v2); `Make-PromptBank.py`.
 
-## 5. What the numbers are (short; the full text is in `viewer\README.txt` and the evaluation PDF)
+## 5. What the numbers are (short; the full text is in `viewer\notes\viewer_guide.txt` and the evaluation PDF)
 
 New lots = whole lots / inventory series held out, the number to quote. 80,816 photos, 44,856 objects (Met 13,005, Cleveland 1,371, Louvre 30,480).
 Period 65.3%, kind 81.9%, site 50.4% (commonest answer 17.7%), material 71.0% (18.6%) (head = DINOv2 + CLIP-L/14; the DINOv2-only head gave 63.9 / 81.3 / 47.0 / 70.4).

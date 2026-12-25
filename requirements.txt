@@ -1,0 +1,10 @@
+numpy
+pandas
+pyarrow
+scikit-learn
+Pillow
+torch
+transformers
+pytest
+# Only for fine-tuning and serving the 4-bit model (GPU):
+unsloth
