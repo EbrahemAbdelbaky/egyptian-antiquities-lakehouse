@@ -76,7 +76,9 @@ Paths in the scripts follow the original Windows layout (`D:\gold_app`); change 
 
 Raw museum data, the Gold tables, photographs, the fine-tuned adapter and the trained heads are not stored here, because of size and museum licences. The scripts rebuild everything except the photographs and the trained weights.
 
-## Data licences
+## Licences
+
+The code is released under the MIT Licence (`LICENSE`). The museum data keeps its own terms:
 
 | Source | Licence |
 |---|---|
