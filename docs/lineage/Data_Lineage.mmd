@@ -1,0 +1,61 @@
+flowchart TB
+  subgraph SRC[" SOURCES "]
+    direction LR
+    S1["The Met<br/>502,949 rows"]
+    S2["Louvre<br/>39,710"]
+    S3["Cleveland<br/>68,788"]
+    S4["Wikidata rulers 652<br/>Wikidata sites 918"]
+    S5["Pleiades<br/>42,520"]
+  end
+  subgraph BR[" BRONZE: raw copy, Egypt rows only "]
+    direction LR
+    B1["met 28,498<br/>louvre 39,710<br/>cleveland 1,554"]
+    B2["wikidata 652 + 918<br/>pleiades 1,764"]
+  end
+  subgraph SI[" SILVER: typed, cleaned, linked to Wikidata "]
+    direction LR
+    I1["artifact_unified<br/>69,762 rows x 25 cols"]
+    I2["5 hand-checked<br/>fix tables, 123 rows"]
+    I3["ruler links 1,237<br/>site links 1,070"]
+  end
+  subgraph GO[" GOLD: star schema "]
+    direction LR
+    G1["fact_artifact<br/>69,250 rows x 36 cols"]
+    G2["dim_museum 3, dim_era 14<br/>dim_ruler 221, dim_site 1,057<br/>map_reign_to_ruler 789<br/>ruler_name_variant 355"]
+    G3["flat table<br/>69,250 x 51"]
+  end
+  subgraph MO[" MODELS AND APPLICATION "]
+    direction LR
+    M1["Assistant (cards + claim checker)<br/>success 91.7%<br/>vs 60.7% untrained"]
+    M2["Ma'at (3 candidates to JSON)<br/>found / not-found 90.3%<br/>ONNX int4, 1.8 GB"]
+    M3["Mobile app on a phone<br/>same as laptop on 10 of 10<br/>about 70 s per answer"]
+  end
+  S1 ~~~ S2 ~~~ S3 ~~~ S4 ~~~ S5
+  B1 ~~~ B2
+  I1 ~~~ I2
+  SRC --> BR
+  BR --> SI
+  SI --> GO
+  GO --> MO
+  I2 -.-> I3
+  G2 --> G1
+  G1 --> G3
+  M1 --> M2
+  M2 --> M3
+  classDef src fill:#ffffff,stroke:#555,color:#111
+  classDef br fill:#fbeee3,stroke:#b07a3c,color:#111
+  classDef si fill:#e3e9f4,stroke:#5a6a8a,color:#111
+  classDef go fill:#fbf3d9,stroke:#c49a2c,color:#111
+  classDef mo fill:#eef6f2,stroke:#2f7d68,color:#111
+  classDef app fill:#e3f2e8,stroke:#2f7d68,color:#111
+  class S1,S2,S3,S4,S5 src
+  class B1,B2 br
+  class I1,I2,I3 si
+  class G1,G2,G3 go
+  class M1,M2 mo
+  class M3 app
+  style SRC fill:#f1f2f5,stroke:#8a93a6
+  style BR fill:#f6e7da,stroke:#b07a3c
+  style SI fill:#dfe6f2,stroke:#5a6a8a
+  style GO fill:#f7e9c6,stroke:#c49a2c
+  style MO fill:#dcefe7,stroke:#2f7d68

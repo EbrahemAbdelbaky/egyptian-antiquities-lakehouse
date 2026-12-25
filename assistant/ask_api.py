@@ -49,6 +49,7 @@ class AskService:
         v = (result or {}).get("verdict") or {}
         if v.get("kind") == "exact" and v.get("object"):
             objs.append((v["object"].get("museum"), v["object"].get("object_number")))
+            return [(m or "", n) for m, n in objs if n]            # a photo from the collection: it is that object, the look-alikes are not part of the answer
         for nb in (result or {}).get("neighbours") or []:
             objs.append((nb.get("museum"), nb.get("object_number")))
         return [(m or "", n) for m, n in objs if n]
@@ -397,6 +398,23 @@ class AskService:
                 if good in vocab:
                     question = re.sub(rf"\b{re.escape(bad)}\b", good, question, flags=re.I)
                     self._pre_fixes[bad] = good      # 'objcts', 'waht', 'abuot': slips in the words the question itself is built from
+        if not photo:                                            # a name too far off for the edit rules ('amentohtop' for Amenhotep): the closest ruler / site / period word, or a request to write it again
+            import difflib
+            st1 = self.stats()
+            names = {w for dim in ("ruler", "dynasty", "site", "era") for v in st1.by.get(dim, {}) for w in R.tokens(v) if len(w) >= 5 and w.isalpha()}
+            for w in sorted(set(R.tokens(question))):
+                if len(w) < 6 or not w.isalpha() or w in eng.index.post or w in names or w in self._pre_fixes:
+                    continue
+                sc = sorted(((difflib.SequenceMatcher(None, w, n, autojunk=False).ratio(), n) for n in names if n[0] == w[0] and abs(len(n) - len(w)) <= 3), reverse=True)
+                if not sc or sc[0][0] < 0.6:
+                    continue
+                if len(sc) > 1 and sc[0][0] - sc[1][0] < 0.05:     # two names fit equally well: ask, do not guess
+                    ans = f"I could not tell which name you meant by \u201c{w}\u201d: {sc[0][1].title()} or {sc[1][1].title()}? Please write the name again."
+                    out = self._plain(ans, mode, "none", [], 0, "a spelling check (no language model)")
+                    out["photo"] = {"sent": False}
+                    return out
+                question = re.sub(rf"\b{re.escape(w)}\b", sc[0][1], question, flags=re.I)
+                self._pre_fixes[w] = sc[0][1]
         objects, gate_kind, closest, looks = [], None, [], []
         about = req.get("object") if not history else None      # the object the visitor is looking at (Collection, Atlas, a record): its card comes first
         if isinstance(about, dict) and about.get("object_number"):
@@ -406,12 +424,20 @@ class AskService:
             gate = res.get("gate") or {}
             gate_kind = gate.get("kind") if gate.get("on") else None
             outside = gate.get("on") and gate.get("kind") == "outside" and not gate.get("in_collection")
+            if outside and gate.get("fixed"):                    # Gemma's culture check said "not Egyptian": a fixed message, no language model, no guesses
+                said = re.sub(r"[^a-z]", "", str(gate.get("answer") or "").lower())
+                cul = {"greek": "Greek", "roman": "Roman", "etruscan": "Etruscan", "neareastern": "Near Eastern"}.get(said)
+                ans = ("This does not look like an ancient Egyptian museum piece, so I will not guess its period, king, material or findspot."
+                       + (f" The photo looks more like {cul} work." if cul else " I cannot tell what it is."))
+                out = self._plain(ans, mode, "none", [], 0, "the Egyptian check (a fixed message, no language model)")
+                out["photo"] = {"sent": True, "egyptian_check": "outside", "closest": [], "looks_like": []}
+                return out
             if not outside:
                 objects = objects + self.photo_objects(res)
                 closest = [{"museum": m, "object_number": n} for m, n in objects[:3]]
                 looks = []                                       # the photo's closest collection objects, with a photo each: shown as a strip
                 v = res.get("verdict") or {}
-                for c in ([v["object"]] if v.get("kind") == "exact" and v.get("object") else []) + list(res.get("neighbours") or []):
+                for c in ([v["object"]] if v.get("kind") == "exact" and v.get("object") else list(res.get("neighbours") or [])):
                     if c.get("artifact_key") and c.get("row") is not None and all(x["key"] != c["artifact_key"] for x in looks):
                         looks.append({"key": c["artifact_key"], "row": c["row"], "title": c.get("title") or "", "museum": c.get("museum") or "",
                                       "object_number": c.get("object_number") or ""})

@@ -216,8 +216,8 @@ REFUSE_NOMATCH_PHOTO = [
     "I wasn't given a record that fits this photo, and I don't want to describe an object I can't match. The title or object number from the label would let me find it.",
 ]
 REFUSE_OUTSIDE_PHOTO = [
-    "I can't match this to any record: it doesn't look like an object from the Met, Cleveland or Louvre Egyptian collections that I have records for, so I won't guess. If you're looking at one of their objects, send a photo of it or tell me its title or number.",
-    "This doesn't match any record I have, and I only answer about the Egyptian objects of the Met, the Cleveland Museum of Art and the Louvre. If you meant one of their objects, try another photo or give me its title or number.",
+    "This doesn't look like an ancient Egyptian museum piece, so I won't guess what it is or where it comes from. If it is an Egyptian object, send a clearer photo or tell me its title or number.",
+    "This photo doesn't look like an Egyptian piece from the Met, Cleveland or Louvre collections that I have records for, so I won't give any details about it. If you meant an Egyptian object, try another photo or give me its title or number.",
 ]
 NO_RECORDS_TEXT = "(no record matched this question)"
 NO_RECORDS_PHOTO = "(no record matched this photo with enough confidence)"

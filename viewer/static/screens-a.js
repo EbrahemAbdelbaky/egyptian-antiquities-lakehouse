@@ -168,7 +168,7 @@ registerScreen("compare", (() => {
    ===================================================================================================== */
 registerScreen("collection", (() => {
   const CF = { q: "", look: "", museum: "", era: "", type: "", medium: "", site: "", sort: "oldest" };
-  let byLook = false;                                          // the search box searches the records' words, or what the photos look like (CLIP; only when the viewer has it)
+  let byLook = false;                                          // the search box searches the records' words, or what the photos look like (only when the viewer offers it)
   let root, grid, count, chipsBox, facetBox, pagerTop, pagerBot, page = 0, pages = 1, total = 0, size = 48, loading = false, ticketF = 0;
   const LABELS = { museum: "Museum", era: "Period", type: "Object type", medium: "Material", site: "Findspot" };
 
@@ -278,7 +278,7 @@ registerScreen("collection", (() => {
       const search = el("input", { class: "field csearch", type: "search", placeholder: "Search titles, types, materials, findspots…", "aria-label": "Search the collection" });
       let t; search.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { CF[byLook ? "look" : "q"] = search.value.trim(); load(0); }, byLook ? 600 : 260); });
       let mode = null;
-      if (status && status.text_search) {                                  // only when the CLIP fingerprints are loaded
+      if (status && status.text_search) {                                  // only when the viewer offers the look search
         const bWords = el("button", { type: "button", "aria-pressed": "true", text: "Words in the records" });
         const bLook = el("button", { type: "button", "aria-pressed": "false", text: "What it looks like", title: "Describe the picture in a few words, for example: a seated cat, a blue bead, a gold collar" });
         const setMode = (look) => {

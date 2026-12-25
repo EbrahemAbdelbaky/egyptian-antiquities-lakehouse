@@ -1,19 +1,16 @@
-# data files and backups are never published here
-*.bak
-*.mdf
-*.ldf
-*.csv
-*.zip
-# local settings and secrets
-.env
-*.pfx
-
-# python and local files
 __pycache__/
 *.pyc
-.pytest_cache/
-*.npz
-*.pt
+.venv/
+node_modules/
+*.joblib
 *.safetensors
-*.log
-model_debug.txt
+*.gguf
+*.pt
+*.npy
+*.parquet
+*.jpg
+*.jpeg
+*.mp4
+.env
+*.bak
+*.before_*

@@ -44,12 +44,12 @@ import examplewords as W
 DEFAULTS = {
     "seed": 7,
     "counts": {"train": 12000, "validation": 1500, "test": 2000},
-    "mix": {"fact": 0.30, "explain": 0.25, "photo": 0.25, "missing": 0.07, "premise": 0.04, "nomatch": 0.04, "followup": 0.05},
+    "mix": {"fact": 0.25, "explain": 0.22, "photo": 0.25, "missing": 0.07, "premise": 0.04, "nomatch": 0.12, "followup": 0.05},
     "museum_weights": {"Met": 0.45, "Louvre": 0.40, "Cleveland": 0.15},
     "context_sizes_text": {"1": 0.30, "2": 0.20, "3": 0.35, "4": 0.15},
     "context_sizes_photo": {"2": 0.10, "3": 0.50, "4": 0.40},
     "photo_main_share": 0.6,
-    "nomatch_mix": {"offtopic": 0.20, "general": 0.10, "elsewhere": 0.20, "nomatch_photo": 0.25, "blurry": 0.20, "outside_photo": 0.05},
+    "nomatch_mix": {"offtopic": 0.10, "general": 0.05, "elsewhere": 0.10, "nomatch_photo": 0.10, "blurry": 0.10, "outside_photo": 0.55},
     "outside_photos_dir": "",
     "drafts_file": "",
     "neighbours_file": "",
@@ -658,7 +658,8 @@ class Generator:
             return self._base(ex_id, split, "nomatch", sub, None, [], ctx, [], [{"user": user, "assistant": ans}],
                               meta={"extra_evidence": [name, SCOPE_EVIDENCE]})
         if sub == "outside_photo":
-            path = r.choice(self.outside)
+            pool = [p for p in self.outside if (int(hashlib.md5(p.encode("utf-8")).hexdigest()[:8], 16) % 10) in ({"train": range(0, 8), "validation": (8,), "test": (9,)}[split])] or self.outside
+            path = r.choice(pool)                                       # train 80% / validation 10% / test 10% of the photos, by a fixed rule on the file path
             img = {"card_id": None, "view_no": 1, "kind": "outside", "path": path, "rel": "/".join(re.split(r"[\\/]", path)[-2:]),
                    "md5": "", "credit": "", "permalink": "", "augment": None}
             q = r.choice(W.PHOTO_ONLY)

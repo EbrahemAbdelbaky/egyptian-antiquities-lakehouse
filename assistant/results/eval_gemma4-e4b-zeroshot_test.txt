@@ -1,0 +1,26 @@
+EVALUATION  gemma4-e4b-zeroshot  on test  (300 questions)   [SUBSET: 300 of 2000 questions]
+
+  metric                    value    95% interval        n
+  success_rate               60.7%  [ 54.9,  66.2]     300
+  hallucination_rate          1.0%  [  0.0,   2.3]     300
+  misattribution_rate        11.0%  [  7.7,  14.4]     300
+  hedge_drop_rate             1.7%  [  0.3,   3.3]     300
+  boundary_pass_rate         28.3%  [ 16.7,  40.0]      60
+  id_accuracy                34.3%  [ 22.9,  44.3]      70
+  over_refusal_rate           0.4%  [  0.0,   1.3]     240
+
+  by question type:  success [interval]   fabricated
+  explain    n=69     72.5% [ 60.9,  84.1]     0.0%
+  fact       n=85     91.8% [ 84.7,  96.5]     0.0%
+  followup   n=16     93.8% [ 81.2, 100.0]     0.0%
+  missing    n=14     64.3% [ 42.9,  85.7]    14.3%
+  nomatch    n=39     20.5% [  7.7,  33.3]     0.0%
+  photo      n=70     31.4% [ 20.0,  41.4]     1.4%
+  premise    n=7       0.0% [  0.0,   0.0]     0.0%
+
+  by museum:
+  Cleveland  n=31    success  51.6%   fabricated   3.2%
+  Louvre     n=101   success  66.3%   fabricated   1.0%
+  Met        n=129   success  70.5%   fabricated   0.8%
+
+  median answer length: 177 characters

@@ -1,0 +1,3 @@
+test,n_egyptian,n_other,accept_egyptian,accept_ci_lo,accept_ci_hi,reject_other,reject_ci_lo,reject_ci_hi,auroc
+"Egyptian check, web half 1",693,787,69.841,66.323,73.141,88.945,86.563,90.95,0.89
+FINAL: balanced cut-off (head + Gemma word + closeness),693,787,79.942,76.799,82.755,87.421,84.92,89.557,0.915

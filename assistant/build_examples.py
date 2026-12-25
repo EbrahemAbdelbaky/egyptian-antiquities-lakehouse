@@ -111,6 +111,11 @@ def main(argv=None):
     od = cfg.get("outside_photos_dir", "")
     if od and Path(od).is_dir():
         outside = sorted(str(p) for p in Path(od).iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"))
+    elif od and Path(od).suffix.lower() == ".csv" and Path(od).exists():      # a log of museum photos of other cultures: only the rows that were downloaded
+        import csv
+        with open(od, encoding="utf-8", newline="") as f:
+            outside = sorted(r["local_path"] for r in csv.DictReader(f) if r.get("status") == "downloaded" and r.get("local_path") and Path(r["local_path"]).exists())
+        print(f"photos of other cultures for the 'not Egyptian' examples: {len(outside):,}")
     external = {}
     if cfg["neighbours_file"] and Path(cfg["neighbours_file"]).exists():
         for line in open(cfg["neighbours_file"], encoding="utf-8"):

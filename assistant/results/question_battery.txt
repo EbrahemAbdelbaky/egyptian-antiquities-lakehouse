@@ -1,0 +1,334 @@
+ok  model    got model     13.0s              What is object 26.2.167?
+      The closest record is “Tool (?)” (26.2.167). The museum's record says: no date is given.
+ok  model    got model      0.0s total 0      When is it from?
+      Tool (?) (Met 26.2.167): The Met's record does not give a date for this object.
+ok  model    got model      0.0s total 0      What is it made of?
+      Tool (?) (Met 26.2.167): It is made of flint.
+ok  model    got model      0.0s total 0      Which museum has it?
+      Tool (?) (Met 26.2.167): It is in the Met's collection (26.2.167); the record does not say that it is on view.
+ok  model    got model      0.0s total 0      Is it on view?
+      Tool (?) (Met 26.2.167): It is in the Met's collection (26.2.167); the record does not say that it is on view.
+ok  model    got model      0.0s total 0      Where was it found?
+      Tool (?) (Met 26.2.167): The Met's record says it is from Egypt; Upper Egypt, Thebes; Nag el-Deir.
+ok  model    got model      0.0s              Tell me about Louvre object E 2454
+      The closest record is “this object” (). The museum's record says: no date is given.
+ok  model    got model      0.0s              What is a canopic jar?
+      The closest record is “Canopic jar with jackal lid” (10.130.1002a). The museum's record says: ca. 1550–1300 BCE.
+ok  list     got list       0.0s total 24     Is there a faience hippo in the collection?
+      I found 24 objects in the records of the Met, Cleveland and the Louvre that match “hippo / hippos” + “faience” (Met 24). Here are 24 with photos. Click one to open its re
+ok  profile  got profile    0.2s total 21427  Tell me about the New Kingdom
+      The New Kingdom; 21,427 objects in the records of the Met, Cleveland and the Louvre belong to it.
+The Cleveland Museum of Art writes (in its record of “Trial Piece Worked
+ok  profile  got profile    0.2s total 21427  talk about the new kingdom
+      The New Kingdom; 21,427 objects in the records of the Met, Cleveland and the Louvre belong to it.
+The Cleveland Museum of Art writes (in its record of “Trial Piece Worked
+ok  list     got list       0.0s total 21427  give me 5 pieces from it
+      I found 21,427 objects in the records of the Met, Cleveland and the Louvre that match “New Kingdom” (Met 12,886, Louvre 8,323, Cleveland 218). Here are 5 with photos, as 
+ok  stats    got stats      0.2s total 3244   which ruler has the most objects in it?
+      The ruler with the most objects of New Kingdom in the records of the Met, Cleveland and the Louvre is Amenhotep III: 3,244 objects. Next: Ramesses II (1,112); Hatshepsut 
+ok  profile  got profile    0.2s total 7562   When was the Middle Kingdom?
+      The Middle Kingdom; 7,562 objects in the records of the Met, Cleveland and the Louvre belong to it.
+The Cleveland Museum of Art writes (in its record of “Seated Scribe of
+ok  profile  got profile    0.1s total 10057  What was the Late Period?
+      The Late Period; 10,057 objects in the records of the Met, Cleveland and the Louvre belong to it.
+The Cleveland Museum of Art writes (in its record of “Stele of Djedatumi
+ok  profile  got profile    0.1s total 1095   Old Kingdom
+      The Old Kingdom; 1,095 objects in the records of the Met, Cleveland and the Louvre belong to it.
+The Cleveland Museum of Art writes (in its record of “Stele of Djedatumiu
+ok  list     got list       0.1s total 5800   Roman Period objects in the Louvre
+      I found 5,800 objects in the Louvre records that match “Roman Period”. Here are 24 with photos. Click one to open its record and ask about it.
+ok  list     got list       0.1s total 3545   show me all objects from the Ptolemaic Period
+      I found 3,545 objects in the records of the Met, Cleveland and the Louvre that match “Ptolemaic Period” (Louvre 2,564, Met 916, Cleveland 65). Here are 96 with photos. Cl
+ok  profile  got profile    0.1s total 3311   who was Amenhotep III
+      About Amenhotep III: the records place this ruler in Dynasty 18, in the New Kingdom.
+Most of these objects are dated between 1388 BCE and 1347 BCE.
+The Cleveland Museum o
+ok  profile  got profile    0.0s total 66     who is Ahmose
+      About Ahmose I: the records place this ruler in Dynasty 18, in the New Kingdom.
+Most of these objects are dated between 1550 BCE and 1479 BCE.
+Objects of this reign: 66 i
+ok  list     got list       0.0s total 155    give me the objects of king Ahmos
+      I found 155 objects in the records of the Met, Cleveland and the Louvre that match “ahmose / ahmosis / amosis” (I read “ahmos” as “ahmose”) (Met 138, Louvre 17). Here are
+ok  list     got list       0.0s total 1112   objects of Ramses II
+      I found 1,112 objects in the records of the Met, Cleveland and the Louvre that match “Ramesses II” (Met 562, Louvre 545, Cleveland 5). Here are 24 with photos. Click one 
+ok  list     got list       0.0s total 331    show me scarabs of Thutmose III
+      I found 331 objects in the records of the Met, Cleveland and the Louvre that match “scarab / scarabs” + “Thutmose III” (Louvre 200, Met 131). Here are 24 with photos. Cli
+ok  list     got list       0.0s total 108    how many objects of Tutankamun are there
+      I found 108 objects in the records of the Met, Cleveland and the Louvre that match “tutankhamen / tutankhamun” (Met 85, Louvre 22, Cleveland 1). Here are 24 with photos. 
+ok  profile  got profile    0.1s total 1157   tell me about Hatshepsut
+      About Hatshepsut: the records place this ruler in Dynasty 18, in the New Kingdom.
+Most of these objects are dated between 1539 BCE and 1458 BCE.
+The Cleveland Museum of A
+ok  profile  got profile    0.0s total 1130   Akhenaten
+      About Akhenaten: the records place this ruler in Dynasty 18, in the New Kingdom.
+Most of these objects are dated between 1349 BCE and 1300 BCE.
+The Cleveland Museum of Ar
+ok  profile  got profile    0.1s total 2556   tell me about Saqqara
+      Saqqara is the find site of 2,556 objects in the records of the Met, Cleveland and the Louvre. It lies at 29.85 N, 31.2333 E (the project's matching of the museums' place
+ok  list     got list       0.2s total 12340  objects found at Thebes
+      I found 12,340 objects in the records of the Met, Cleveland and the Louvre that match “thebes” (Met 11,680, Louvre 434, Cleveland 226). Here are 24 with photos. Click one
+ok  profile  got profile    0.2s total 3952   what was found at Lisht?
+      Lisht is the find site of 3,952 objects in the records of the Met, Cleveland and the Louvre. It lies at 29.5703 N, 31.2311 E (the project's matching of the museums' place
+ok  list     got list       0.0s total 1101   give me 5 pieces made of gold
+      I found 1,101 objects in the records of the Met, Cleveland and the Louvre that match “gold” (Met 994, Cleveland 107). Here are 5 with photos, as you asked. Click one to o
+ok  list     got list       0.0s total 1473   5 statues
+      I found 1,473 objects in the records of the Met, Cleveland and the Louvre that match “statue / statues” (Louvre 1,124, Met 327, Cleveland 22). Here are 5 with photos, as 
+ok  list     got list       0.1s total 1105   all the shabtis in the Met
+      I found 1,105 objects in the Met records that match “shabti / shabtis / ushabti / ushabtis”. Here are 96 with photos. Click one to open its record and ask about it.
+ok  list     got list       0.0s total 200    are there any glass vessels?
+      I found 200 objects in the records of the Met, Cleveland and the Louvre that match “vessel / vessels” + “glass” (Met 194, Cleveland 6). Here are 24 with photos. Click one
+ok  list     got list       0.0s total 1200   ten faience amulets
+      I found 1,200 objects in the records of the Met, Cleveland and the Louvre that match “faience” + “amulet / amulets” (Met 1,124, Cleveland 76). Here are 10 with photos. Cl
+ok  list     got list       0.0s total 1049   objects older than 3000 BCE
+      I found 1,049 objects in the records of the Met, Cleveland and the Louvre that match “before 3000 BCE” (Louvre 555, Met 475, Cleveland 19). Here are 24 with photos. Click
+ok  list     got list       0.1s total 1563   scarabs between 1500 and 1000 BCE
+      I found 1,563 objects in the records of the Met, Cleveland and the Louvre that match “scarab / scarabs” + “1500 BCE to 1000 BCE” (Met 1,105, Louvre 451, Cleveland 7). Her
+ok  list     got list       0.2s total 6362   objects after 30 BCE in the Louvre
+      I found 6,362 objects in the Louvre records that match “all its objects” + “after 30 BCE”. Here are 24 with photos. Click one to open its record and ask about it.
+ok  list     got list       0.1s total 7349   what objects are on view in the Louvre
+      I found 7,349 objects in the Louvre records that match “all its objects” + “on view”. Here are 24 with photos. Click one to open its record and ask about it.
+ok  list     got list       0.0s total 759    objects on display in the Met made of gold
+      I found 759 objects in the Met records that match “gold” + “on view”. Here are 24 with photos. Click one to open its record and ask about it.
+ok  list     got list       0.2s total 60929  what is the oldest object?
+      The records of the Met, Cleveland and the Louvre hold 60,929 objects with a date (Louvre 31,429, Met 28,120, Cleveland 1,380). They are sorted oldest first by the date in
+ok  list     got list       0.1s total 31429  the 5 oldest objects in the Louvre
+      The Louvre records hold 31,429 objects. They are sorted oldest first by the date in each record: the oldest is “cortical flake ; unretouched flake” (Louvre E 26010), date
+ok  list     got list       0.2s total 28120  newest objects in the Met
+      The Met records hold 28,120 objects. They are sorted newest first by the date in each record: the newest is “String of 5 Eyed Beads” (Met 10.130.3038), dated 600 CE to 10
+ok  list     got list       0.0s total 1381   how many objects does the Cleveland museum have
+      The Cleveland records hold 1,381 objects. Here are 24 with photos. Click one to open its record and ask about it.
+ok  list     got list       0.1s total 4334   oldest scarabs
+      I found 4,334 objects in the records of the Met, Cleveland and the Louvre that match “scarab / scarabs” (Met 2,950, Louvre 1,353, Cleveland 31). They are sorted oldest fi
+ok  stats    got stats      0.1s total 3244   who is the ruler who has biggest number of pieces
+      The ruler with the most objects in the records of the Met, Cleveland and the Louvre is Amenhotep III: 3,244 objects. Next: Amenemhat I (1,313); Ramesses II (1,112); Hatsh
+ok  stats    got stats      0.1s total 21427  which period has the most objects
+      The period with the most objects in the records of the Met, Cleveland and the Louvre is New Kingdom: 21,427 objects. Next: Late Period (10,057); Middle Kingdom (7,562); R
+ok  stats    got stats      0.1s total 8323   which period has the most objects in the Louvre
+      The period with the most objects in the Louvre records is New Kingdom: 8,323 objects. Next: Late Period (7,561); Roman Period (5,800); Ptolemaic Period (2,564); Third Int
+ok  stats    got stats      0.2s total 5219   most common material
+      The material with the most objects in the records of the Met, Cleveland and the Louvre is Faience: 5,219 objects. Next: Limestone (2,896); Pottery (1,687); Pottery and in
+ok  stats    got stats      0.1s total 39710  which museum has the most objects
+      The museum with the most objects in the records of the Met, Cleveland and the Louvre is Louvre: 39,710 objects. Next: Met (28,159); Cleveland (1,381). Counted over the 69
+ok  stats    got stats      0.1s total 3951   top find sites
+      The find site with the most objects in the records of the Met, Cleveland and the Louvre is Lisht: 3,951 objects. Next: Deir el-Bahri (3,010); Malqata (2,720); Saqqara (2,
+ok  stats    got stats      0.0s total 2      which dynasty has the fewest objects
+      The dynasty with the fewest objects among the objects matching “feet” in the records of the Met, Cleveland and the Louvre is Dynasty 19: 2 objects. Next: Dynasty 25 (2); 
+ok  stats    got stats      0.0s total 1693   what kind of object is most common in the New Kingdom
+      The kind of object with the most objects of New Kingdom in the records of the Met, Cleveland and the Louvre is Mummiform funerary servant (ushabti): 1,693 objects. Next: 
+ok  compare  got compare    0.0s              give me a scarab from each of the three museums and the difference between them
+      Here is one scarab from each of Met, Cleveland and Louvre (similar objects, not the same one), side by side from their records. They differ in date, period, material, siz
+ok  compare  got compare    0.1s              compare a shabti in the 3 museums
+      Here is one shabti from each of Met and Louvre (similar objects, not the same one), side by side from their records. They differ in date, period, on view. An empty cell m
+ok  compare  got compare    0.0s              an amulet in all three museums, what is the difference
+      Here is one amulet from each of Met, Cleveland and Louvre (similar objects, not the same one), side by side from their records. They differ in date, period, material, siz
+ok  values   got values     0.0s total 13     What are the periods of ancient Egypt?
+      The periods (years: the typical dates of their records; the era table was not loaded), oldest first, with the number of objects in the records of the three museums:
+Prehi
+ok  values   got values     0.0s total 13     timeline
+      The periods (years: the typical dates of their records; the era table was not loaded), oldest first, with the number of objects in the records of the three museums:
+Prehi
+ok  stats    got stats      0.2s total 15     which rulers are in the New Kingdom?
+      The rulers named in the records of the New Kingdom (90 in all), by number of objects:
+Amenhotep III — 3,244
+Ramesses II — 1,112
+Hatshepsut and Thutmose III — 1,020
+Akhena
+ok  stats    got stats      0.1s total 10     list the dynasties of the Middle Kingdom
+      The dynasties named in the records of the Middle Kingdom (10 in all), by number of objects:
+Dynasty 12 — 4,459
+Dynasty 13 — 639
+Dynasty 11 — 540
+Dynasty 8 — 30
+Dynasty 17
+ok  stats    got stats      0.0s total 15     what materials were used in the Old Kingdom
+      The materials named in the records of the Old Kingdom (62 in all), by number of objects:
+Limestone — 242
+Blue green faience — 46
+Plant remains ("balanites aegyptiaca") — 
+ok  compare2 got compare2   0.4s total 0      what is the difference between the Middle Kingdom and the New Kingdom?
+      Middle Kingdom and New Kingdom side by side, counted from the records. Look at: years, objects, on view, museum with most, ruler named most, dynasty, most common kind, mo
+ok  compare2 got compare2   0.2s total 0      compare Ramesses II and Amenhotep III
+      Ramesses II and Amenhotep III side by side, counted from the records. Look at: dated mostly, objects, on view, museum with most, dynasty, most common kind, most common ma
+ok  compare2 got compare2   0.0s total 0      compare 26.2.167 and 26.7.128
+      These objects side by side, from their records. They differ in period, material, found at.
+ok  list     got list       0.0s total 6      show me a random object
+      Here is an object picked at random: “untitled” (Louvre E 26055). Open it and ask me about it, or ask again for another one. Five more are below.
+ok  list     got list       0.0s total 6      surprise me with something from the Louvre
+      Here is an object picked at random: “untitled” (Louvre E 27323). Open it and ask me about it, or ask again for another one. Five more are below.
+ok  profile  got profile    0.1s total 2556   where is Saqqara?
+      Saqqara is the find site of 2,556 objects in the records of the Met, Cleveland and the Louvre. It lies at 29.85 N, 31.2333 E (the project's matching of the museums' place
+ok  hello    got hello      0.0s total 0      hello
+      Hello! Ask me about any Egyptian object of the Met, the Cleveland Museum of Art or the Louvre: send a photo, an object number or your own words.
+ok  hello    got hello      0.0s total 0      what can you do?
+      I am a museum guide for the Egyptian collections of the Met, the Cleveland Museum of Art and the Louvre. I answer only from their records. You can ask: about one object (
+ok  hello    got hello      0.0s total 0      thanks
+      You're welcome. Ask me anything else about the objects.
+ok  model    got model      0.0s              Can you compare this museum with the Egyptian Museum in Cairo?
+      The closest record is “this object” (). The museum's record says: no date is given.
+ok  model    got model      0.0s              When was the Great Harris Papyrus made?
+      The closest record is “Chip” (57.180.181). The museum's record says: ca. 1347–1330 BCE.
+ok  list     got list       0.1s total 350    give me all pieces maade of lovry
+      I found 350 objects in the records of the Met, Cleveland and the Louvre that match “ivory” (I read “lovry” as “ivory”) (Met 340, Cleveland 6, Louvre 4). Here are 96 with 
+ok  list     got list       0.0s total 155    show me objcts of Ahmose
+      I found 155 objects in the records of the Met, Cleveland and the Louvre that match “ahmose / ahmosis / amosis” (Met 138, Louvre 17). Here are 24 with photos. Click one to
+ok  list     got list       0.0s total 331    scarabs of Thutmos III
+      I found 331 objects in the records of the Met, Cleveland and the Louvre that match “scarab / scarabs” + “Thutmose III” (I read “thutmos” as “thutmose”) (Louvre 200, Met 1
+ok  list     got list       0.0s total 39     faeince bowls
+      I found 39 objects in the records of the Met, Cleveland and the Louvre that match “bowl / bowls” + “faience” (I read “faeince” as “faience”) (Met 33, Cleveland 5, Louvre 
+ok  list     got list       0.0s total 99     5 statues made of limstone
+      I found 99 objects in the records of the Met, Cleveland and the Louvre that match “statue / statues” + “limestone” (I read “limstone” as “limestone”) (Met 95, Cleveland 4
+ok  list     got list       0.0s total 958    objcts from Saqqra
+      I found 958 objects in the records of the Met, Cleveland and the Louvre that match “saqqara” (I read “saqqra” as “saqqara”) (Met 521, Louvre 421, Cleveland 16). Here are 
+ok  list     got list       0.0s total 108    Tutankhamon objects
+      I found 108 objects in the records of the Met, Cleveland and the Louvre that match “tutankhamen / tutankhamun” (Met 85, Louvre 22, Cleveland 1). Here are 24 with photos. 
+ok  list     got list       0.1s total 5126   SHOW ME ALL SCARABS
+      I found 5,126 objects in the records of the Met, Cleveland and the Louvre that match “scarab / scarabs” (Met 2,958, Louvre 2,137, Cleveland 31). Here are 96 with photos. 
+ok  list     got list       0.1s total 5126   scarabs please
+      I found 5,126 objects in the records of the Met, Cleveland and the Louvre that match “scarab / scarabs” (Met 2,958, Louvre 2,137, Cleveland 31). Here are 24 with photos. 
+ok  list     got list       0.1s total 4147   how many shabtis in the Louvere
+      I found 4,147 objects in the Louvre records that match “shabti / shabtis / ushabti / ushabtis”. Here are 24 with photos. Click one to open its record and ask about it.
+ok  list     got list       0.2s total 60929  waht is the oldest objcet
+      The records of the Met, Cleveland and the Louvre hold 60,929 objects with a date (Louvre 31,429, Met 28,120, Cleveland 1,380). They are sorted oldest first by the date in
+ok  stats    got stats      0.1s total 3244   wich ruler has the most objects
+      The ruler with the most objects in the records of the Met, Cleveland and the Louvre is Amenhotep III: 3,244 objects. Next: Amenemhat I (1,313); Ramesses II (1,112); Hatsh
+ok  stats    got stats      0.2s total 5219   most comon material
+      The material with the most objects in the records of the Met, Cleveland and the Louvre is Faience: 5,219 objects. Next: Limestone (2,896); Pottery (1,687); Pottery and in
+ok  profile  got profile    0.2s total 7562   tell me abuot the Midle Kingdom
+      The Middle Kingdom; 7,562 objects in the records of the Met, Cleveland and the Louvre belong to it.
+The Cleveland Museum of Art writes (in its record of “Seated Scribe of
+ok  profile  got profile    0.1s total 3311   who was Amenhotp III
+      About Amenhotep III: the records place this ruler in Dynasty 18, in the New Kingdom.
+Most of these objects are dated between 1388 BCE and 1347 BCE.
+The Cleveland Museum o
+ok  profile  got profile    0.1s total 1157   hatshepsut
+      About Hatshepsut: the records place this ruler in Dynasty 18, in the New Kingdom.
+Most of these objects are dated between 1539 BCE and 1458 BCE.
+The Cleveland Museum of A
+ok  list     got list       0.1s total 5126   scarab
+      I found 5,126 objects in the records of the Met, Cleveland and the Louvre that match “scarab / scarabs” (Met 2,958, Louvre 2,137, Cleveland 31). Here are 24 with photos. 
+ok  list     got list       0.1s total 1101   gold
+      I found 1,101 objects in the records of the Met, Cleveland and the Louvre that match “gold” (Met 994, Cleveland 107). Here are 24 with photos. Click one to open its recor
+ok  list     got list       0.1s total 6613   faience
+      I found 6,613 objects in the records of the Met, Cleveland and the Louvre that match “faience” (Met 6,298, Cleveland 299, Louvre 16). Here are 24 with photos. Click one t
+ok  list     got list       0.0s total 1023   pyramids
+      I found 1,023 objects in the records of the Met, Cleveland and the Louvre that match “pyramid / pyramids” (Met 1,013, Cleveland 9, Louvre 1). Here are 24 with photos. Cli
+ok  list     got list       0.1s total 5126   do you have scarabs
+      I found 5,126 objects in the records of the Met, Cleveland and the Louvre that match “scarab / scarabs” (Met 2,958, Louvre 2,137, Cleveland 31). Here are 24 with photos. 
+ok  list     got list       0.1s total 1818   I want to see statues of Ramses
+      There are 11 kings called Ramesses in the records: Ramesses I (10 objects), Ramesses II (1,112 objects), Ramesses III (201 objects), Ramesses IV (464 objects), Ramesses V
+ok  list     got list       0.0s total 20     Gold jewelry in the Met please
+      I found 20 objects in the Met records that match “jewelry” + “gold”. Here are 20 with photos. Click one to open its record and ask about it.
+ok  list     got list       0.0s total 1381   objects in cleveland
+      The Cleveland records hold 1,381 objects. Here are 24 with photos. Click one to open its record and ask about it.
+ok  list     got list       0.1s total 39710  what's in the Louvre?
+      The Louvre records hold 39,710 objects. Here are 24 with photos. Click one to open its record and ask about it.
+ok  list     got list       0.1s total 28159  how many in the met
+      The Met records hold 28,159 objects. Here are 24 with photos. Click one to open its record and ask about it.
+ok  list     got list       0.1s total 69250  total objects
+      The records of the Met, Cleveland and the Louvre hold 69,250 objects (Louvre 39,710, Met 28,159, Cleveland 1,381). Here are 24 with photos. Click one to open its record a
+ok  list     got list       0.2s total 28120  oldest in the met
+      The Met records hold 28,120 objects. They are sorted oldest first by the date in each record: the oldest is “Hollow-Base Projectile Point” (Met 26.253.59), dated 7000 BCE
+ok  list     got list       0.1s total 31429  oldest object in the louvre
+      The Louvre records hold 31,429 objects. They are sorted oldest first by the date in each record: the oldest is “cortical flake ; unretouched flake” (Louvre E 26010), date
+ok  list     got list       0.1s total 2137   the louvre's scarabs
+      I found 2,137 objects in the Louvre records that match “scarab / scarabs”. Here are 24 with photos. Click one to open its record and ask about it.
+ok  list     got list       0.0s total 840    amulet from the Late Period in the Met
+      I found 840 objects in the Met records that match “amulet / amulets” + “Late Period”. Here are 24 with photos. Click one to open its record and ask about it.
+ok  list     got list       0.0s total 38     vase made of alabaster
+      I found 38 objects in the records of the Met, Cleveland and the Louvre that match “alabaster” + “vase / vases” (Met 38). Here are 24 with photos. Click one to open its re
+ok  list     got list       0.0s total 428    cats
+      I found 428 objects in the records of the Met, Cleveland and the Louvre that match “cat / cats” (Louvre 302, Met 118, Cleveland 8). Here are 24 with photos. Click one to 
+ok  list     got list       0.0s total 368    Isis
+      I found 368 objects in the records of the Met, Cleveland and the Louvre that match “aset / isis” (Louvre 222, Met 137, Cleveland 9). Here are 24 with photos. Click one to
+ok  list     got list       0.0s total 400    canopic jars
+      I found 400 objects in the records of the Met, Cleveland and the Louvre that match “canopic” + “jar / jars” (Louvre 233, Met 149, Cleveland 18). Here are 24 with photos. 
+ok  list     got list       0.1s total 536    relief from a temple
+      I found 536 objects in the records of the Met, Cleveland and the Louvre that match “relief / reliefs” + “temple / temples” (Met 424, Louvre 108, Cleveland 4). Here are 24
+ok  list     got list       0.1s total 3762   objects from 1500 BC
+      I found 3,762 objects in the records of the Met, Cleveland and the Louvre that match “1600 BCE to 1400 BCE” (Met 2,432, Louvre 1,316, Cleveland 14). Here are 24 with phot
+ok  list     got list       0.1s total 2772   pieces dated 1200 bce
+      I found 2,772 objects in the records of the Met, Cleveland and the Louvre that match “1300 BCE to 1100 BCE” (Met 1,651, Louvre 1,055, Cleveland 66). Here are 24 with phot
+ok  list     got list       0.0s total 6      give me ten random scarabs
+      Here is an object picked at random: “untitled” (Met 22.1.325). Open it and ask me about it, or ask again for another one. Five more are below.
+ok  profile  got profile    0.2s total 8294   18th dynasty
+      Dynasty 18: 8,294 objects in the records of the Met, Cleveland and the Louvre, in the New Kingdom.
+Most are dated between 1550 BCE and 1300 BCE.
+On view now: 7,161 of the
+ok  profile  got profile    0.0s total 8294   XVIII dynasty
+      Dynasty 18: 8,294 objects in the records of the Met, Cleveland and the Louvre, in the New Kingdom.
+Most are dated between 1550 BCE and 1300 BCE.
+On view now: 7,161 of the
+ok  profile  got profile    0.2s total 12340  Thebes
+      Thèbes is the find site of 12,340 objects in the records of the Met, Cleveland and the Louvre. It lies at 25.7206 N, 32.6103 E (the project's matching of the museums' pla
+ok  profile  got profile    0.1s total 1118   Ramses II
+      About Ramesses II: the records place this ruler in Dynasty 19, in the New Kingdom.
+Most of these objects are dated between 1295 BCE and 1069 BCE.
+The Cleveland Museum of 
+ok  stats    got stats      0.1s total 2958   which museum has the most scarabs
+      The museum with the most objects among the objects matching “scarab / scarabs” in the records of the Met, Cleveland and the Louvre is Met: 2,958 objects. Next: Louvre (2,
+ok  stats    got stats      0.0s total 1124   which museum has most statues
+      The museum with the most objects among the objects matching “statue / statues” in the records of the Met, Cleveland and the Louvre is Louvre: 1,124 objects. Next: Met (32
+ok  compare  got compare    0.1s              compare Met and Louvre scarabs
+      Here is one scarab from each of Met, Cleveland and Louvre (similar objects, not the same one), side by side from their records. They differ in date, period, material, siz
+ok  hello    got hello      0.0s total 0      hello there
+      Hello! Ask me about any Egyptian object of the Met, the Cleveland Museum of Art or the Louvre: send a photo, an object number or your own words.
+ok  hello    got hello      0.0s total 0      thx
+      You're welcome. Ask me anything else about the objects.
+ok  hello    got hello      0.0s total 0      good morning
+      Hello! Ask me about any Egyptian object of the Met, the Cleveland Museum of Art or the Louvre: send a photo, an object number or your own words.
+ok  list     got list       0.0s total 1143   Thutmose
+      There are 4 kings called Thutmose in the records: Thutmose I (37 objects), Thutmose II (31 objects), Thutmose III (973 objects), Thutmose IV (102 objects). Which one do y
+ok  profile  got profile    0.1s total 2167   the third
+      About Thutmose III: the records place this ruler in Dynasty 18, in the New Kingdom.
+Most of these objects are dated between 1504 BCE and 1425 BCE.
+Objects of this reign: 
+ok  list     got list       0.0s total 1143   tell me about Thutmose
+      There are 4 kings called Thutmose in the records: Thutmose I (37 objects), Thutmose II (31 objects), Thutmose III (973 objects), Thutmose IV (102 objects). Which one do y
+ok  list     got list       0.1s total 1818   objects of Ramses
+      There are 11 kings called Ramesses in the records: Ramesses I (10 objects), Ramesses II (1,112 objects), Ramesses III (201 objects), Ramesses IV (464 objects), Ramesses V
+ok  list     got list       0.1s total 3536   Amenhotep
+      There are 3 kings called Amenhotep in the records: Amenhotep I (73 objects), Amenhotep II (219 objects), Amenhotep III (3,244 objects). Which one do you mean? Tell me the
+ok  profile  got profile    0.1s total 3311   Amenhotep the third
+      About Amenhotep III: the records place this ruler in Dynasty 18, in the New Kingdom.
+Most of these objects are dated between 1388 BCE and 1347 BCE.
+The Cleveland Museum o
+ok  profile  got profile    0.1s total 2167   tell me about Thutmose 3
+      About Thutmose III: the records place this ruler in Dynasty 18, in the New Kingdom.
+Most of these objects are dated between 1504 BCE and 1425 BCE.
+Objects of this reign: 
+ok  list     got list       0.0s total 1112   Ramses II objects
+      I found 1,112 objects in the records of the Met, Cleveland and the Louvre that match “Ramesses II” (Met 562, Louvre 545, Cleveland 5). Here are 24 with photos. Click one 
+ok  compare2 got compare2   0.2s total 0      compare Ramses 2 and Amenhotep 3
+      Ramesses II and Amenhotep III side by side, counted from the records. Look at: dated mostly, objects, on view, museum with most, dynasty, most common kind, most common ma
+ok  list     got list       0.0s total 2      give 5 pieces like this
+      Objects like the one you have open (Figurine + Pottery (nile clay)), from the records. I found 2 objects in the records of the Met, Cleveland and the Louvre that match “n
+ok  list     got list       0.0s total 2      show me similar objects
+      Objects like the one you have open (Figurine + Pottery (nile clay)), from the records. I found 2 objects in the records of the Met, Cleveland and the Louvre that match “n
+ok  list     got list       0.0s total 2      more like this
+      Objects like the one you have open (Figurine + Pottery (nile clay)), from the records. I found 2 objects in the records of the Met, Cleveland and the Louvre that match “n
+ok  model    got model      0.0s total 0      material
+      Elephant Figurine (Met 07.228.74): It is made of pottery (Nile clay).
+ok  model    got model      0.0s total 0      and the date?
+      Elephant Figurine (Met 07.228.74): It is dated ca. 3700–3450 B.C., Late Naqada I–Early Naqada II.
+ok  model    got model      0.0s total 0      where found
+      Elephant Figurine (Met 07.228.74): The Met's record says it is from Egypt.
+ok  model    got model      0.0s              museum
+      The closest record is “Elephant Figurine” (07.228.74). The museum's record says: ca. 3700–3450 B.C.
+ok  model    got model      0.0s total 0      dimensions
+      Elephant Figurine (Met 07.228.74): Its size is L. 9.8 x H. 5.5 x W. 4.7 cm (3 7/8 x 2 3/16 x 1 7/8 in.).
+ok  model    got model      0.0s              tell me more
+      The closest record is “Elephant Figurine” (07.228.74). The museum's record says: ca. 3700–3450 B.C.
+ok  model    got model      0.0s              any more info
+      The closest record is “Elephant Figurine” (07.228.74). The museum's record says: ca. 3700–3450 B.C.
+ok  list     got list       0.2s total 28159  other pieces from the same museum
+      Objects like the one you have open (Met), from the records. The Met records hold 28,159 objects. Here are 24 with photos. Click one to open its record and ask about it.
+ok  list     got list       0.0s total 3      objects from the same period
+      Objects like the one you have open (Prehistoric and Predynastic), from the records. I found 3 objects in the records of the Met, Cleveland and the Louvre that match “preh
+ok  list     got list       0.0s total 10     give me 5 pieces of the same material
+      Objects like the one you have open (Pottery (nile clay)), from the records. I found 10 objects in the records of the Met, Cleveland and the Louvre that match “nile” + “cl
+ok  model    got model      0.0s total 0      how old is it
+      Elephant Figurine (Met 07.228.74): It is dated ca. 3700–3450 B.C., Late Naqada I–Early Naqada II.
+ok  model    got model      0.0s              who made it
+      The closest record is “Elephant Figurine” (07.228.74). The museum's record says: ca. 3700–3450 B.C.
+
+144 of 144 questions answered by the expected route with a usable answer

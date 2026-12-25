@@ -1,7 +1,7 @@
 r"""start_all.py - the whole demo with one command: the language model, then the Viewer, then the browser.
 
-  py -3.14 start_all.py                     the trained adapter if data\runs\run1\lora exists, else the base model
-  py -3.14 start_all.py --adapter D:\gold_app\assistant\data\runs\run1\lora     the trained assistant
+  py -3.14 start_all.py                     the trained adapter if data\runs\run1_v3\lora exists, else the base model
+  py -3.14 start_all.py --adapter D:\gold_app\assistant\data\runs\run1_v3\lora     the trained assistant
   py -3.14 start_all.py --demo              no language model (answers cut from the records), the Viewer only
 
 The model is started first and the Viewer only once the model is ready: both together need more memory while loading than this laptop has.
@@ -72,11 +72,10 @@ def main() -> int:
     ap.add_argument("--adapter", default="")
     ap.add_argument("--demo", action="store_true", help="no language model")
     ap.add_argument("--viewer", default=str(VIEWER))
-    ap.add_argument("--lite", action="store_true", help="lighter start: photo questions still work, without the CLIP model and the Egyptian check (about 2 GB less memory)")
     ap.add_argument("--no-warm", action="store_true", help="do not send the two warm-up questions")
     a = ap.parse_args()
     if not a.adapter and not a.demo:                              # the trained adapter, once it is downloaded, is used without being named
-        lora = HERE / "data" / "runs" / "run1" / "lora"
+        lora = HERE / "data" / "runs" / "run1_v3" / "lora"
         if (lora / "adapter_config.json").exists():
             a.adapter = str(lora)
     print("language model:", "none (demo mode)" if a.demo else ("the trained assistant, " + a.adapter if a.adapter else "the base model (no training yet)"), flush=True)
@@ -104,12 +103,7 @@ def main() -> int:
             print("the Viewer is already running: kept as it is", flush=True)
         else:
             print("starting the Viewer in its own window (about 30 seconds) ...", flush=True)
-            vargs = []
-            for flag, path in (("--emb", r"D:\data\bronze\embeddings_all\dinov2-base.npz"), ("--out", r"D:\gold_app\image_model_output_v3"),
-                               ("--gate", r"D:\gold_app\gate_output_v2\egypt_gate.npz")):            # the same as OPEN_VIEWER.bat on the desktop
-                if Path(path).exists():
-                    vargs += [flag, path]
-            v = subprocess.Popen([sys.executable, a.viewer, *vargs, "--cpu", "--no-browser"] + (["--lite"] if a.lite else []), cwd=str(Path(a.viewer).parent), creationflags=new_window)
+            v = subprocess.Popen([sys.executable, a.viewer, "--cpu", "--no-browser"] + ([] if a.demo else ["--photo-gemma-later"]), cwd=str(Path(a.viewer).parent), creationflags=new_window)
             started.append(v)
             if not wait(VIEWER_URL, "the Viewer", v, 300):
                 return 1

@@ -1,49 +1,39 @@
-# Egyptian Antiquities Provenance Lakehouse
+# Egyptian Antiquities Provenance Lakehouse and the Ma'at assistant
 
-A university project in data mining and data warehousing. It brings the Egyptian collections of three museums (The Metropolitan Museum of Art, the Cleveland Museum of Art and the Louvre) into one SQL Server lakehouse (Bronze, Silver, Gold), links their rulers and find sites to Wikidata, and measures what the museum records do not say.
+Graduation project, Faculty of Computer Science & Engineering (Department of Artificial Intelligence), New Mansoura University.
 
-**Live site (Gold Explorer):** https://ebrahemabdelbaky.github.io/egyptian-antiquities-lakehouse/
+**Team:** Ebrahim Abdelbaky Ebrahim, Habiba Ahmed Elsalamouni, Ashraqat Ashraf Ahmed
+**Supervisors:** Dr. Omar El-Zeki, Eng. Ghada Kamel
 
-## What is in this repository
+## What this is
+Museums record Egyptian antiquities in different ways, and many records lack a findspot, a ruler or a date.
+This project (1) unifies the records of the Metropolitan Museum of Art, the Cleveland Museum of Art and the Louvre in one documented lakehouse (Bronze, Silver, Gold on SQL Server), linked to Wikidata and Pleiades, and (2) builds **Ma'at**, an assistant on one open model (Gemma 4 E4B) that answers from the record of the object, checks its own claims against that record, and analyses photographs.
 
-| Folder | Content |
-|---|---|
-| `sql/01_bronze/` | Raw load of the three museums, Wikidata and Pleiades (SQL Server scripts E00-E08, image-job scripts, source notes). |
-| `sql/02_silver/` | Cleaning, typing, 14 rules, links to Wikidata rulers and sites (`S_ALL_silver.sql` builds the layer). |
-| `sql/03_gold/` | Star schema (`G01`-`G05`), gap views (`G06`), ML table (`G07`), flat dataset view with 51 columns (`G08`); `G_ALL_gold.sql` builds the whole layer. |
-| `models/` | Site model, photo model (frozen DINOv2 and CLIP features), Egyptian check, evaluation scripts. |
-| `assistant/` | Record-card assistant: cards, BM25 retrieval, claim checker, fine-tuning notebooks, evaluation (`evaluate.py`) and 262 tests. See `assistant/README.txt`. |
-| `viewer/` | The Viewer (`Viewer.py` and its web pages) with the Ask screen of the assistant. |
-| `results/assistant/` | Evaluation of the assistant on 1,370 test questions (fine-tuned and untrained), validation reference runs, claim-checker and retrieval reports, the 50-answer human check. |
-| `docs/` | Dataset description, Gold report, EDA, data lineage, project map, licences. |
-| `app/` | Gold Explorer, a Flutter web site. It reads one exported file (`assets/gold_data.json`) and calls no server. |
-| `.github/workflows/` | Builds the site from `app/` and publishes it on GitHub Pages. |
+Gold dataset: 69,250 objects, 51 columns (28,159 Met, 39,710 Louvre, 1,381 Cleveland).
 
-## How to run
-
-1. **Database** (SQL Server): run `sql/01_bronze/` E00 to E05, then `sql/02_silver/S_ALL_silver.sql`, then `sql/03_gold/G_ALL_gold.sql` and `G08_flat_dataset.sql`. Each Gold script ends with a table of checks that must all say OK.
-2. **Models:** the scripts in `models/` read the Gold export and the photo features; paths are set at the top of each script or in its `--help`.
-3. **Assistant and Viewer:** edit the paths in `assistant/config.toml`, then `python assistant/start_all.py` (language model, then Viewer, then browser). `--demo` starts without the language model and answers are cut from the records. The trained adapter (372 MB) is not in this repository.
-4. **Tests:** `pytest assistant/tests` (262 tests).
-
-## Headline results
+Measured results (details in the paper):
 
 | Part | Result |
 |---|---|
-| Gold dataset | 69,250 objects, 51 columns (Met 28,159, Louvre 39,710, Cleveland 1,381); 36,122 have no recorded site |
-| Site model (objects acquired after 1926) | accuracy 0.481, top-3 0.763, against 0.181 for always answering "Other" |
-| Photo model (lots never seen) | period 65.3%, kind of object 81.9%, material 71.0%, site 50.4% |
-| Assistant (1,370 test questions) | 87.8% success against 65.7% untrained; 0 invented facts against 1.4% |
+| Chat answers (300 test questions) | 91.7% correct after fine-tuning, 60.7% before; no invented fact found by the claim checker |
+| Photo heads, top-1 / top-3 | period 63.7 / 86.8, object type 80.4 / 90.9, findspot 52.3 / 69.4, material 79.8 / 92.5 (%) |
+| Egyptian check | accepts 79.9% of Egyptian photos, rejects 87.4% of others (AUROC 0.915) |
 
-Not included, on purpose: museum photographs, the raw museum files, the trained adapter, the card and example files (over 250 MB) and the reference PDFs. They can be rebuilt with the scripts, or are available from the authors on request.
+## Layout
+```
+data_pipeline/   01_sources (how the raw data is obtained), 02_bronze, 03_silver, 04_gold (SQL and export scripts)
+assistant/       retrieval, record cards, claim checker, evaluation, training notebooks, photo heads, tests, results
+viewer/          the web interface (Viewer.py and static/)
+docs/            data lineage, dataset description, Gold report, EDA report, project map
+```
 
-## Data sources and licences
+## What is not in this repository
+Raw museum data, the Gold tables, photographs, the fine-tuned adapter and the trained heads are not stored here (size and museum licences).
+`data_pipeline/01_sources/SOURCES_AND_LINKS.md` lists where each source comes from; the SQL scripts rebuild Bronze, Silver and Gold from them.
+Louvre photographs are used under the university's licence and are not redistributed.
 
-- The Metropolitan Museum of Art Open Access (CC0 1.0) and Cleveland Museum of Art Open Access (CC0 1.0)
-- Musée du Louvre, collections.louvre.fr (Etalab Open Licence; credit the Louvre; data loaded on 13 November 2026). Louvre images are not used.
-- Wikidata (CC0) and Pleiades (CC BY 3.0, DOI 10.5281/zenodo.1193921)
-- Fonts: TeX Gyre Pagella (GUST Font License), Carlito (SIL OFL 1.1), DejaVu Sans Mono (Bitstream Vera / DejaVu licence)
+## Running
+See `assistant/README.txt` and `viewer/README.txt`. In short: build the Gold database with the scripts in `data_pipeline/`, then start the assistant and the viewer with `assistant/start_all.py`.
 
-The full credits and the licence texts are on the page "Sources and licences" of the site and in `app/web/licenses/`. The site shows no museum image.
-
-This project is not endorsed by, or connected to, the museums or the other data providers named above. The repository has no licence file yet: the licence of the code and of the derived data will be chosen when the project is complete.
+## Data licences
+Metropolitan Museum of Art: Open Access. Cleveland Museum of Art: Open Access. Louvre: see the museum's terms of use. Wikidata: CC0. Pleiades: CC BY.

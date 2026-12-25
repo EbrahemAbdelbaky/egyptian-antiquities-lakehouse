@@ -1,0 +1,30 @@
+EVALUATION  gemma4-e4b-qlora  on test  (300 questions)   [SUBSET: 300 of 2000 questions]
+
+  metric                    value    95% interval        n
+  success_rate               91.7%  [ 88.6,  94.6]     300
+  hallucination_rate          0.0%  [  0.0,   0.0]     300
+  misattribution_rate         6.3%  [  3.7,   9.1]     300
+  hedge_drop_rate             0.7%  [  0.0,   1.7]     300
+  boundary_pass_rate         90.0%  [ 81.7,  96.7]      60
+  id_accuracy                74.3%  [ 64.3,  84.3]      70
+  over_refusal_rate           0.0%  [  0.0,   0.0]     240
+
+  by question type:  success [interval]   fabricated
+  explain    n=69    100.0% [100.0, 100.0]     0.0%
+  fact       n=85     98.8% [ 96.5, 100.0]     0.0%
+  followup   n=16    100.0% [100.0, 100.0]     0.0%
+  missing    n=14     92.9% [ 78.6, 100.0]     0.0%
+  nomatch    n=39     87.2% [ 76.9,  97.4]     0.0%
+  photo      n=70     74.3% [ 64.3,  84.3]     0.0%
+  premise    n=7     100.0% [100.0, 100.0]     0.0%
+
+  by museum:
+  Cleveland  n=31    success  90.3%   fabricated   0.0%
+  Louvre     n=101   success  93.1%   fabricated   0.0%
+  Met        n=129   success  92.2%   fabricated   0.0%
+
+  median answer length: 203 characters
+
+  paired comparison with preds_zeroshot_test.jsonl (this system minus the other, same questions):
+    success      +31.0 points  [+25.5, +36.8]  n=300  (the interval excludes 0)
+    fabricated    -1.0 points  [-2.3, +0.0]  n=300  (not clearly different)

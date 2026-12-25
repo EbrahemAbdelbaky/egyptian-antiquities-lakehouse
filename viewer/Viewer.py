@@ -4,8 +4,8 @@ Viewer.py
 =========
 STEP 8 of the image model - the VIEWER.  A small local web app: drop any photo, see what the model finds.
 
-  photo  ->  DINOv2-base fingerprint (cls+mean, the same code as Embed-Images.py)  ->  5 closest objects of the collection
-         ->  Egyptian check (EgyptGate.py): does it look like an Egyptian museum piece at all? yes / no (no third answer; on 'no' nothing else is returned).
+  photo  ->  Gemma's own vision fingerprint  ->  5 closest objects of the collection
+         ->  Egyptian check (Gemma's culture question): does it look like an Egyptian museum piece at all? yes / no (no third answer; on 'no' nothing else is returned).
              When the answer is "no" the viewer holds back its guesses instead of inventing a period for a Greek vase.
          ->  verdict (exact photo / probably the same object / similar objects / unlike the collection)
          ->  the Tutor's explanation (Tutor.py), a Nile map, a timeline of periods
@@ -20,8 +20,8 @@ then open  http://127.0.0.1:8765  (it opens by itself).  Stop with Ctrl+C.
 The "3D" button: several photos of one object turn in a ring (two photos flip like a coin); a single photo is tilted a little
 with a depth map from Depth Anything V2 Small (Apache-2.0, ~100 MB, downloaded the first time it is used - see Depth3D.py).
 
-Needs: the files made in steps 2, 6 and 7 (embeddings, object_neighbors_top5.csv, tutor_calibration.json) and
-Tutor.py + Embed-Images.py + Depth3D.py (+ EgyptGate.py and gate_output_v2\\egypt_gate.npz for the Egyptian check) next to this file (or in the folder above it).  No new package: only the standard library,
+Needs: the Gemma fingerprint files (D:\\data\\gemma_index\\viewer) and
+Tutor.py + Depth3D.py next to this file (or in the folder above it).  No new package: only the standard library,
 numpy, pandas, Pillow, torch and transformers that you already have.
 """
 import argparse
@@ -51,8 +51,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
 MAX_UPLOAD = 30 * 1024 * 1024
 
-# same-object rate by closeness of the closest photo - measured in step 3 (retrieval_dinov2-base_per_query.csv, cls+mean).
-# Used only if that file is not found.  (from, to, share that was the SAME object, number of searches)
+# same-object rate by closeness of the closest photo. Used only if the Gemma retrieval file (retrieval_gemma_per_query.csv) is not found.  (from, to, share that was the SAME object, number of searches)
 SAME_OBJECT_FALLBACK = [(0.0, 0.80, 0.30, 2903), (0.80, 0.85, 0.339, 3807), (0.85, 0.90, 0.478, 6602),
                         (0.90, 0.95, 0.645, 9500), (0.95, 1.01, 0.743, 5095)]
 SAMPLE_KEYS = ["6079", "2428", "1551", "3250", "1376", "3827", "4128", "8127"]   # objects used for the "try one" row
@@ -177,20 +176,6 @@ def l2(a):
     return a / np.maximum(np.linalg.norm(a, axis=1, keepdims=True), 1e-12)
 
 
-def lean_fingerprints(z, step=4000):
-    """l2(hstack([l2(cls), l2(mean)])) without the three or four full-size copies that run a small laptop out of memory."""
-    cls, mean = z["cls"], z["mean"]
-    n, d1, d2 = len(cls), cls.shape[1], mean.shape[1]
-    E = np.empty((n, d1 + d2), np.float32)
-    for i in range(0, n, step):
-        E[i:i + step, :d1] = l2(cls[i:i + step])
-        E[i:i + step, d1:] = l2(mean[i:i + step])
-    del cls, mean
-    for i in range(0, n, step):
-        E[i:i + step] = l2(E[i:i + step])
-    return E
-
-
 def fmt_n(n):
     try:
         return "{:,}".format(int(n))
@@ -212,97 +197,10 @@ def clean(v):
 
 
 # --------------------------------------------------------------------------- the engine: collection + model
-# --------------------------------------------------------------------------- the trained head (period / kind of object / findspot from the photo)
-class TrainedHead:
-    """The model made by Train-ImageHead.py on Met + Cleveland + Louvre: PCA -> neural net, averaged with a 15-nearest-neighbour vote over the
-    training photos.  Optional: without its file (or if it was trained on other fingerprints) the viewer simply does not show this block."""
-    TASKS = (("era", "Period"), ("type", "Object type"), ("site", "Findspot"), ("material", "Material"))
-
-    @classmethod
-    def load(cls, path, E, meta, Ec=None):
-        if not path or not os.path.exists(path):
-            print("trained head: %s not found - the block 'What the trained model says' is off" % (path or "(no path)"), flush=True)
-            return None
-        try:
-            import joblib
-            m = joblib.load(path)
-        except Exception as ex:
-            print("trained head: could not be read (%s: %s) - skipped" % (type(ex).__name__, ex), flush=True)
-            return None
-        ihash = hashlib.md5("\n".join(meta["file"].astype(str)).encode("utf-8")).hexdigest()
-        if m.get("n_rows") != len(E) or m.get("index_hash") != ihash:
-            print("trained head: it was trained on a different list of photos (%s photos, this viewer has %d, or the files differ) - skipped. Use the same --emb or run Train-ImageHead.py again." % (m.get("n_rows"), len(E)), flush=True)
-            return None
-        feat = m.get("features", "dino")                                    # which fingerprint the head reads: dino (default), clip or both
-        if feat != "dino" and Ec is None:
-            print("trained head: it reads %s fingerprints but the CLIP fingerprints are not loaded (--clip-emb) - skipped" % feat, flush=True)
-            return None
-        h = cls()
-        h.m, h.E, h.conf, h.feat, h.Ec = m, E, {}, feat, Ec
-        cf = os.path.join(os.path.dirname(path), "confidence_table.csv")
-        if os.path.exists(cf):
-            for _, r in pd.read_csv(cf).iterrows():
-                nums = [float(x) for x in re.findall(r"[0-9.]+", str(r["bin"]))]
-                if len(nums) >= 2:
-                    h.conf.setdefault(r["task"], []).append((nums[0], nums[1], float(r["accuracy"]), int(r["objects"])))
-        print("trained head: loaded (%s; built %s; reads %s)" % (", ".join(k for k in sorted(m["tasks"]) if k != "year"), m.get("built"), feat), flush=True)
-        return h
-
-    def label_of(self, task, rows):
-        """the label the head was trained with for ONE object, read from its photos (None when the object had none for this question)"""
-        t = self.m["tasks"].get(task)
-        rows = list(rows)
-        if not t or not rows:
-            return None
-        if not hasattr(self, "_lab"):
-            self._lab = {}
-        if task not in self._lab:
-            a = np.full(len(self.E), -1, np.int32)
-            a[np.asarray(t["train_rows"])] = np.asarray(t["train_labels"])
-            self._lab[task] = a
-        labs = [int(x) for x in self._lab[task][rows] if x >= 0]
-        return t["classes"][max(set(labs), key=labs.count)] if labs else None
-
-    def measured(self, task, p):
-        """how often an answer of this confidence was right in the lots-held-out test (None when the table is missing)"""
-        for lo, hi, acc, n in self.conf.get(task, []):
-            if lo < p <= hi and n >= 30:
-                return acc
-        return None
-
-    def answer(self, qs, qcs=None):
-        qs = np.asarray(qs, np.float32).reshape(-1, self.E.shape[1])      # one or more photos of ONE object (DINOv2 fingerprints); qcs = their CLIP fingerprints
-        if self.feat == "dino":
-            S, Xq = self.E @ qs.T, qs
-        else:
-            if qcs is None or any(c is None for c in qcs):
-                return None                                                # this head needs the CLIP fingerprint of the photo too
-            qc = np.asarray(qcs, np.float32).reshape(len(qs), -1)
-            if self.feat == "clip":
-                S, Xq = self.Ec @ qc.T, qc
-            else:                                                          # both: cosine of the two fingerprints side by side = the mean of the two cosines
-                S, Xq = (self.E @ qs.T + self.Ec @ qc.T) / 2, l2(np.hstack([qs, qc]))
-        out = {}
-        for task, label in self.TASKS:
-            t = self.m["tasks"].get(task)
-            if not t:
-                continue
-            C = len(t["classes"])
-            Pm = np.zeros((len(qs), C), np.float32)
-            Pm[:, t["mlp"].classes_] = t["mlp"].predict_proba(t["pca"].transform(Xq) / t["sd"])
-            sims = S[t["train_rows"]]
-            k = 15
-            part = np.argpartition(-sims, k, axis=0)[:k]
-            w = 1.0 / np.maximum(1.0 - np.take_along_axis(sims, part, axis=0), 1e-3)
-            lab = t["train_labels"][part]
-            Pk = np.zeros((len(qs), C), np.float32)
-            for qi in range(len(qs)):
-                np.add.at(Pk[qi], lab[:, qi], w[:, qi])
-            Pk /= np.maximum(Pk.sum(1, keepdims=True), 1e-9)
-            P = ((Pm + Pk) / 2).mean(0)
-            order = np.argsort(-P)[:3]
-            out[task] = dict(label=label, top=[dict(value=t["classes"][i], p=round(float(P[i]), 3)) for i in order], measured=self.measured(task, float(P[order[0]])))
-        return out
+RERANK = True             # False: the five closest objects are simply the five closest fingerprints
+RERANK_MIN_CONF = 0.60    # a head that is less sure than this does not move the closest objects (a wrong guess would pull in wrong objects)
+RERANK_WEIGHT = 0.10      # similarity points an object gains for agreeing with the heads' type / material (times the head's confidence)
+NEAR_SAME = 0.97          # fingerprint similarity from which a dropped photo counts as the same photo as one in the collection (a first value, not yet measured; the viewer prints the real similarity of every photo)
 
 
 class Engine:
@@ -310,8 +208,8 @@ class Engine:
         t0 = time.time()
         self.a = a
         self.T = load_module(find_file("Tutor.py"), "TutorModule")
-        self.EI = load_module(find_file("Embed-Images.py"), "EmbedModule")
-        emb = a.emb or os.path.join(a.root, "embeddings", "dinov2-base.npz")
+        self.gem = True                                                        # the photo step is Gemma's alone
+        emb = a.emb
         print("loading Gold ...", flush=True)
         self.gold = self.T.load_gold(a.flat)
         cpath = os.path.join(a.out, "tutor_calibration.json")
@@ -322,10 +220,9 @@ class Engine:
 
         print("loading fingerprints ...", flush=True)
         base = os.path.splitext(emb)[0]
-        self.meta = pd.read_csv(base + "_index.csv", encoding="utf-8-sig", dtype={"object_key": str, "md5": str})
-        self.lite = bool(getattr(a, "lite", False))                            # --lite: no photo models, no fingerprints: the assistant and the collection only
+        self.meta = pd.read_csv(os.path.join(os.path.dirname(emb), "gemma_fp_index.csv"), encoding="utf-8-sig", dtype={"object_key": str, "md5": str})
         z = np.load(emb)
-        self.E = lean_fingerprints(z)                                          # one row per photo (built in place: a few hundred MB less memory than hstack + l2)
+        self.E = z["fp"].astype(np.float32)                                    # one row per photo
         obj = (self.meta["museum"].astype(str) + "|" + self.meta["object_key"].astype(str)).values
         md5 = self.meta["md5"].fillna("").astype(str).values
         ok = (self.meta["ok"].astype(int).values == 1) & (md5 != "")
@@ -337,28 +234,9 @@ class Engine:
         np.add.at(self.Osum, codes, self.E[idx])
         self.O = l2(self.Osum)                                                 # one fingerprint per object
         self.cnt = np.bincount(codes)
-        self.Oc, self.clip_tok, self.Ec = None, None, None                                    # CLIP-L/14 fingerprint of every object: for "search by what it looks like" (optional)
-        cp = "" if self.lite else getattr(a, "clip_emb", "")
-        if self.lite:
-            print("lite start: photo questions work (DINOv2 only); the Egyptian check, 'what it looks like' search and the trained head are OFF (about 2 GB less memory)", flush=True)
-        elif cp and os.path.exists(cp):
-            try:
-                Ec = np.array(np.load(cp)["emb"], dtype=np.float32)                # one copy, normalised in place (l2() would make two more)
-                for i in range(0, len(Ec), 4000):
-                    Ec[i:i + 4000] = l2(Ec[i:i + 4000])
-                cix = pd.read_csv(os.path.splitext(cp)[0] + "_index.csv", encoding="utf-8-sig", dtype=str, keep_default_na=False)
-                if len(Ec) != len(self.E) or len(cix) != len(self.meta) or not (cix["file"].values == self.meta["file"].astype(str).values).all():
-                    print("text search: %s is not the same list of photos as the DINOv2 fingerprints (%d vs %d rows, or the files differ) - OFF" % (cp, len(Ec), len(self.E)), flush=True)
-                else:
-                    Osc = np.zeros((len(names), Ec.shape[1]), np.float32)
-                    np.add.at(Osc, codes, Ec[idx])
-                    self.Oc, self.Ec = l2(Osc), Ec
-                    print("text search: CLIP-L/14 fingerprints loaded (%d photos)" % len(Ec), flush=True)
-            except Exception as ex:
-                print("text search: could not load %s (%s: %s) - OFF" % (cp, type(ex).__name__, ex), flush=True)
-        else:
-            print("text search: %s not found - search by description is OFF (run RUN_CLIP_ALL.bat)" % (cp or "(no path)"), flush=True)
-        self.head = None if self.lite else TrainedHead.load(getattr(a, "head", ""), self.E, self.meta, self.Ec)
+        self.obj_names = np.asarray(names, dtype=object)                       # 'museum|object_key' of each object row
+        self.load_rerank_labels()
+        self.head = None                                                       # no separate trained photo head: the answers come from the five closest objects
         t = pd.DataFrame({"obj": np.asarray(names, dtype=object)})
         t[["museum", "object_key"]] = t["obj"].str.split("|", n=1, expand=True)
         t = t.merge(self.gold[["museum", "source_key", "artifact_key"]], left_on=["museum", "object_key"],
@@ -397,79 +275,74 @@ class Engine:
         self.lock = threading.Lock()
         self.model = None
         self.device = "mock"
-        self.gate, self.gate_why_off, self.G, self.clip = None, "", None, None
+        self.gate, self.gate_why_off = None, "the Egyptian check is Gemma's (culture question)"
         self.gate_groups, self.gate_abl = [], []
-        if self.lite:
-            self.gate_why_off = "lite start (the CLIP model is not loaded)"
-        elif getattr(a, "no_gate", False):
-            self.gate_why_off = "switched off with --no-gate"
-        elif a.gate and os.path.exists(a.gate):
-            self.G = load_module(find_file("EgyptGate.py"), "EgyptGateModule")
-            self.gate = self.G.Gate.load(a.gate)
-            if not self.gate.v2 and int(self.gate.m["a_mu"].shape[0]) != int(self.E.shape[1]):
-                raise SystemExit("%s was trained on fingerprints of %d numbers, the viewer uses %d. Train the gate again." % (a.gate, self.gate.m["a_mu"].shape[0], self.E.shape[1]))
-            self.load_gate_tables(os.path.dirname(a.gate))
-        elif a.mock:
-            self.gate = "mock"                                                 # only for testing the interface: the answer is picked from the photo's hash
-        else:
-            self.gate_why_off = "%s not found - run Train-EgyptGate.py" % a.gate
-        if self.gate is None:
-            print("Egyptian check: OFF (%s)" % self.gate_why_off, flush=True)
-        else:
-            print("Egyptian check: ON%s" % (" (mock)" if self.gate == "mock" else "  - says 'yes' from %.2f, otherwise 'no'" % self.gate.t), flush=True)
-        # The gate's 'closeness to the collection' signal must be measured against the same museums it was trained against. A gate trained before the Louvre
-        # was merged in (no 'collection' in its metadata) used Met + Cleveland only; a gate trained with --collection met cleveland louvre records that.
         self.gate_mask = None
-        if self.gate is not None and self.gate != "mock":
-            gm = [str(m).lower() for m in (getattr(self.gate, "info", {}) or {}).get("collection", ["met", "cleveland"])]
-            mk = np.isin(self.obj_museum, gm)
-            if not mk.all():
-                self.gate_mask = mk
-            print("Egyptian check: closeness is measured against %s (%d of %d objects)" % (", ".join(gm), int(mk.sum()), len(mk)), flush=True)
         if not a.mock:
             import torch
             self.torch = torch
             self.device = "cuda" if torch.cuda.is_available() else "cpu"
-            print("loading DINOv2-base on %s ..." % self.device, flush=True)
-            fam, self.model = self.EI.load_model("dinov2-base", self.device)
-            self.mean, self.std = self.EI.MODELS["dinov2-base"][2], self.EI.MODELS["dinov2-base"][3]
+            self.model = None
+            print("photo models: Gemma only", flush=True)
             self.gpu = torch.cuda.get_device_name(0) if self.device == "cuda" else "CPU"
-            if self.gate is not None:
-                cname = self.gate.clip_model                                    # the CLIP model the gate was trained with (version 2: clip-l14)
-                if cname not in self.EI.MODELS:
-                    raise SystemExit("The Egyptian check needs the CLIP model %s, which Embed-Images.py does not know. Copy the newest Embed-Images.py to D:\\gold_app." % cname)
-                print("loading %s for the Egyptian check ..." % cname, flush=True)
-                try:
-                    fam, self.clip = self.EI.load_model(cname, self.device)
-                    self.clip_mean, self.clip_std = self.EI.MODELS[cname][2], self.EI.MODELS[cname][3]
-                except MemoryError:                                             # out of memory: the Viewer still starts, with the Egyptian check OFF
-                    import gc
-                    self.clip, self.gate, self.gate_why_off = None, None, "not enough memory to load %s" % cname
-                    gc.collect()
-                    print("Egyptian check: OFF (%s)" % self.gate_why_off, flush=True)
         else:
             self.gpu = "mock (no model)"
         self.depth = load_module(find_file("Depth3D.py"), "Depth3DModule").DepthMaker(device=self.device, mock=a.mock)
         self.thumbs, self.n_requests = {}, 0
         self.emb_cache = {}                                                    # md5 -> (fingerprint, width, height) of photos dropped in this session
-        self.clip_cache, self.qual_cache = {}, {}                              # md5 -> CLIP fingerprint / list of photo-quality problems (for the Egyptian check)
         self.cand_rows = idx[self.cnt[codes] >= 2]                             # photos of objects with 2+ photos: used by the challenge
         self.vno = self.meta["view_no"].fillna(0).astype(int).values
         self.atlas_pos, self.atlas_lock = None, threading.Lock()
         self.build_catalog()
-        if self.lite:
-            self.diff_pairs = self.same_pairs = np.zeros(1)                    # only the compare and reliability screens use these
-        else:
-            self.build_pair_tables()
+        self.build_pair_tables()
         print("ready: %d objects, %d photos (%.0f s)" % (len(self.O), len(self.E), time.time() - t0), flush=True)
 
     # ---- calibration of "same object" by closeness
+    def load_rerank_labels(self):
+        """object type / material of every object (labels.csv of assistant_heads.py): used only to put the closest objects that agree with the heads' answer first"""
+        self.obj_lab = {}
+        for p in (os.path.join(HERE, "..", "assistant", "assistant_heads_out", "labels.csv"), r"D:\gold_app\assistant\assistant_heads_out\labels.csv"):
+            if os.path.exists(p):
+                try:
+                    j = pd.read_csv(p, dtype=str).drop_duplicates("obj")
+                    self.obj_lab = {str(o).lower(): (t if isinstance(t, str) else None, m if isinstance(m, str) else None) for o, t, m in zip(j["obj"], j["type"], j["material"])}
+                    hit = sum(1 for n_ in self.obj_names if str(n_).lower() in self.obj_lab)
+                    print("closest objects: re-ranked by the heads' type and material (%d of %d objects labelled)" % (hit, len(self.obj_names)), flush=True)
+                except Exception as e:
+                    print("closest objects: labels not read (%s), plain ranking" % e, flush=True)
+                return
+        print("closest objects: labels.csv not found, plain ranking", flush=True)
+
+    def nearest5(self, S, P_):
+        """the five closest objects. The 40 closest by fingerprint are re-ordered: an object whose type / material is the one the heads answered moves up, in proportion to the head's confidence. The similarity shown stays the real one."""
+        plain = np.argpartition(-S, 5)[:5]
+        plain = plain[np.argsort(-S[plain])]
+        try:
+            if not RERANK or not self.obj_lab or not P_:
+                return plain
+            cand = np.argpartition(-S, 40)[:40]
+            bonus = np.zeros(len(cand), np.float32)
+            for f, k in (("type", 0), ("material", 1)):
+                p_ = P_.get(f)
+                if not p_ or float(p_["confidence"]) < RERANK_MIN_CONF:
+                    continue
+                for n, i in enumerate(cand):
+                    lab = self.obj_lab.get(str(self.obj_names[i]).lower())
+                    if lab and lab[k] == p_["answer"]:
+                        bonus[n] += RERANK_WEIGHT * float(p_["confidence"])
+            sc = S[cand] + bonus
+            sc[~np.isfinite(S[cand])] = -np.inf
+            return cand[np.argsort(-sc)[:5]]
+        except Exception as e:
+            print("closest objects: re-ranking failed (%s), plain ranking" % e, flush=True)
+            return plain
+
     def same_object_table(self, emb):
-        p = os.path.join(os.path.dirname(emb), "retrieval_dinov2-base_per_query.csv")
+        p = os.path.join(os.path.dirname(emb), "retrieval_gemma_per_query.csv")
         edges = [0.0, 0.80, 0.85, 0.90, 0.95, 1.01]
         if os.path.exists(p):
             q = pd.read_csv(p, encoding="utf-8-sig")
-            q = q[q["fingerprint"] == "cls+mean"]
+            edges = [-9.0] + [float(x) for x in np.quantile(q["top1_sim"], [.2, .4, .6, .8])] + [9.0]      # Gemma's closeness has its own scale: five bands with the same number of photos in each
             out = []
             for lo, hi in zip(edges[:-1], edges[1:]):
                 m = (q["top1_sim"] >= lo) & (q["top1_sim"] < hi)
@@ -494,45 +367,21 @@ class Engine:
             v = np.random.default_rng(seed).normal(size=self.E.shape[1]).astype(np.float32)
             j = seed % len(self.O)
             return l2(l2(self.O[j]) * 0.9 + l2(v) * 0.45), 800, 600
-        arr, w, h = self.EI.preprocess(data, 224, self.mean, self.std)
-        with self.lock:
-            x = self.torch.from_numpy(arr)[None].to(self.device)
-            e = self.EI.embed_batch("dinov2", self.model, x, self.device)
-        v = np.hstack([l2(e["cls"].cpu().numpy()[0]), l2(e["mean"].cpu().numpy()[0])])
-        return l2(v), w, h
-
-    def embed_clip(self, data, md5):
-        """CLIP fingerprint (512 numbers, l2) of a dropped photo - the second pair of eyes of the Egyptian check."""
-        if self.a.mock:
-            dim = int(self.gate.m["text_emb"].shape[1]) if hasattr(self.gate, "m") else 512          # 768 for a CLIP-L/14 gate
-            return l2(np.random.default_rng(int(md5[8:16], 16)).normal(size=dim).astype(np.float32))
-        arr, _, _ = self.EI.preprocess(data, 224, self.clip_mean, self.clip_std)
-        with self.lock:
-            x = self.torch.from_numpy(arr)[None].to(self.device)
-            e = self.EI.embed_batch("clip", self.clip, x, self.device)
-        return l2(e["emb"].cpu().numpy()[0])
-
-    def can_search_text(self):
-        return self.Oc is not None and self.clip is not None and getattr(self.gate, "clip_model", "") == "clip-l14"
-
-    def clip_text(self, text):
-        """CLIP-L/14 fingerprint (768 numbers, l2) of a few words, in the same space as the photos' fingerprints."""
-        if not self.can_search_text():
-            return None
-        if self.clip_tok is None:
-            try:
-                from transformers import AutoTokenizer
-                self.clip_tok = AutoTokenizer.from_pretrained(self.EI.MODELS["clip-l14"][1])
-            except Exception as ex:
-                raise RuntimeError("The CLIP word list (tokenizer) could not be loaded: %s. It is downloaded once from Hugging Face; connect to the internet and try again." % ex)
-        with self.lock:
-            t = self.clip_tok(["a photo of " + text[:200]], padding=True, truncation=True, max_length=77, return_tensors="pt").to(self.device)
-            with self.torch.no_grad(), self.torch.autocast(device_type="cuda", dtype=self.torch.float16, enabled=(self.device == "cuda")):
-                out = self.clip.get_text_features(**t)
-            if not self.torch.is_tensor(out):
-                out = out.text_embeds if getattr(out, "text_embeds", None) is not None else out.pooler_output
-        return l2(out.float().cpu().numpy()[0])
-
+        if True:                                                               # Gemma's own vision tower: the same fingerprint as the index
+            from PIL import Image
+            im = Image.open(io.BytesIO(data)).convert("RGB")
+            if Handler.gemma is None:                                          # it did not start with the Viewer: try once more now (memory may be free), and say the real reason if it fails again
+                try:
+                    import gemma_analyze
+                    Handler.gemma = gemma_analyze.GemmaAnalyzer()
+                    print("gemma photo step: ready (started on the first photo)", flush=True)
+                except Exception as ex:
+                    Handler.gemma_why = "%s: %s" % (type(ex).__name__, str(ex)[:300])
+                    print("Gemma could not start: " + Handler.gemma_why, flush=True)
+                    raise RuntimeError("Gemma could not start - " + Handler.gemma_why)
+            with self.lock:
+                v = Handler.gemma.fingerprint(im)
+            return l2(np.asarray(v, np.float32)), im.size[0], im.size[1]
     @staticmethod
     def quality(data):
         """Photos too small, too flat or too elongated to be judged. Returned as a list of {code, text}."""
@@ -553,101 +402,9 @@ class Engine:
             pass
         return out
 
-    # ---- the Egyptian check (gate)
-    def load_gate_tables(self, folder):
-        """The measured results written by Train-EgyptGate.py, shown on the Reliability screen."""
-        try:
-            p = os.path.join(folder, "egypt_gate_groups.csv")
-            if os.path.exists(p):
-                t = pd.read_csv(p, encoding="utf-8-sig")
-                self.gate_groups = [dict(group=str(r["group"]), truth=str(r["truth"]), n=int(r["photos"]), first=int(r["n_right"]),
-                                         last=int(r["n_wrong"])) for _, r in t.iterrows()]
-            p = os.path.join(folder, "egypt_gate_ablation.csv")
-            if os.path.exists(p):
-                t = pd.read_csv(p, encoding="utf-8-sig")
-                self.gate_abl = [dict(name=str(r["signals"]), mean=float(r["mean_auroc"]), worst=float(r["worst_auroc"]), worst_group=str(r["worst_group"])) for _, r in t.iterrows()]
-        except Exception as ex:
-            print("note: could not read the gate result tables (%s)" % ex, flush=True)
-
-    def top_stats(self, q):
-        s = self.O @ q
-        if self.gate_mask is not None:                                         # only the museums the gate was trained against
-            s = s[self.gate_mask]
-        t = np.partition(s, -5)[-5:]
-        return float(t.max()), float(t.mean())
-
-    def mock_pred(self, seed):
-        """Interface test only: yes / no (and one in-between case near the cut-off) picked from the photo's hash."""
-        k = seed % 3
-        p = (0.93, 0.5, 0.06)[k]
-        prompts = ("a photo of an ancient Egyptian artifact in a museum", "a museum photo of armor, a sword or a musical instrument", "a photo of a car, a ship or a plane")
-        r = np.random.default_rng(seed)
-        if os.environ.get("VIEWER_MOCK_GATE") == "v2":                          # interface test of a version-2 model: description match + collection only
-            return dict(p=p, closest_prompt=prompts[k], closest_is_egyptian=(k == 0), n_prompts=246,
-                        closest=[dict(prompt=prompts[k], share=0.4, egyptian=(k == 0)), dict(prompt="a photo of a Greek vase", share=0.2, egyptian=False), dict(prompt="an ancient Egyptian statue, museum photograph", share=0.1, egyptian=True)],
-                        signals=dict(zeroshot=float(np.clip(p + r.normal() * .1, 0, 1)), top1=float(0.55 + 0.3 * p), top5=float(0.5 + 0.3 * p), top1_percentile=float(np.clip(p + r.normal() * .05, 0, 1))))
-        return dict(p=p, closest_prompt=prompts[k], closest_is_egyptian=(k == 0),
-                    signals=dict(dino=float(np.clip(p + r.normal() * .05, 0, 1)), zeroshot=float(np.clip(p + r.normal() * .1, 0, 1)), clip=float(np.clip(p + r.normal() * .08, 0, 1)),
-                                 top1=float(0.55 + 0.3 * p), top5=float(0.5 + 0.3 * p), top1_percentile=float(np.clip(p + r.normal() * .05, 0, 1))))
-
+    # ---- the Egyptian check: Gemma's culture question, applied in analyze()
     def gate_result(self, items, verdict_kind, n_in=0, seed=0):
-        """items: (DINOv2 fingerprint, CLIP fingerprint, quality problems) of the photos that are NOT in the collection."""
-        if self.gate is None:
-            return dict(on=False, why=self.gate_why_off)
-        if not items:
-            if n_in:
-                return dict(on=True, kind="egyptian", in_collection=True, reasons=[], quality=[], p=None)
-            return dict(on=False, why="no CLIP fingerprint for this photo (drop it again)")
-        quality = []
-        for _, _, ql in items:
-            for qd in ql:
-                if qd["code"] not in [x["code"] for x in quality]:
-                    quality.append(qd)
-        if self.gate == "mock":
-            preds, t, info = [self.mock_pred(seed)], 0.6, dict(rows_pos=40000, rows_neg=6000, clip_model="clip-l14")
-        else:
-            tops = [self.top_stats(q) for q, _, _ in items]
-            preds = self.gate.predict(np.array([q for q, _, _ in items]), np.array([c for _, c, _ in items]), [t[0] for t in tops], [t[1] for t in tops])
-            t, info = self.gate.t, self.gate.info
-        p = float(np.mean([x["p"] for x in preds]))
-        kind = "egyptian" if p >= t else "outside"                           # two answers only: there is no "unsure"
-        ev = preds[int(np.argmin([abs(x["p"] - p) for x in preds]))]
-        sig = {k: float(np.mean([x["signals"][k] for x in preds])) for k in ev["signals"]}
-        note = ""
-        if quality:                                                             # a photo that cannot be judged is not called Egyptian; the screen says WHY (it is not a claim about the piece)
-            kind, note = "outside", "quality"
-        pc_ = lambda x: int(round(100 * x))
-        tone = lambda v: "good" if v >= 0.66 else "bad" if v <= 0.33 else "mid"
-        share = sig["top1_percentile"]
-        short = lambda t: "\u201c" + re.sub(r", museum photograph$", "", re.sub(r"^a photo of ", "", t)) + "\u201d"
-        near = (dict(name="Nearest object in the collection", value=share, tone=tone(share),
-                     text=("Its nearest object has closeness %.2f. Only %d%% of real Egyptian museum photos are further from the collection than this." % (sig["top1"], pc_(share))) if share < 0.5
-                     else ("Its nearest object has closeness %.2f, closer than %d%% of real Egyptian museum photos." % (sig["top1"], pc_(share)))))
-        if "dino" in sig:                                                       # a version-1 model: two trained checks as well
-            reasons = [
-                dict(name="Fingerprint check", value=sig["dino"], tone=tone(sig["dino"]),
-                     text="A model trained on %s Egyptian and %s other photos reads the DINOv2 fingerprint: %d%% Egyptian." % (fmt_n(info.get("rows_pos")), fmt_n(info.get("rows_neg")), pc_(sig["dino"]))),
-                dict(name="Description match", value=sig["zeroshot"], tone="good" if ev["closest_is_egyptian"] else "bad",
-                     text="CLIP compares the photo with written descriptions. The closest one is \u201c%s\u201d (%d%% Egyptian)." % (ev["closest_prompt"], pc_(sig["zeroshot"]))),
-                dict(name="Second fingerprint check", value=sig["clip"], tone=tone(sig["clip"]),
-                     text="A second trained check, on CLIP's fingerprint: %d%% Egyptian." % pc_(sig["clip"])), near]
-        else:                                                                   # version 2: the description match and the collection
-            cl = ev.get("closest")
-            seen_, shown = set(), []                                            # two templates can give the same short name: show each name once
-            for c_ in (cl or [dict(prompt=ev["closest_prompt"])]):
-                n_ = short(c_["prompt"])
-                if n_ not in seen_:
-                    seen_.add(n_)
-                    shown.append(n_)
-            names = ", ".join(shown[:3])
-            reasons = [
-                dict(name="Description match", value=sig["zeroshot"], tone=tone(sig["zeroshot"]),
-                     text="CLIP (%s) compares the photo with %s written descriptions of Egyptian and non-Egyptian things. The closest are %s. Together the Egyptian descriptions get %d%% of the match."
-                          % (info.get("clip_model", "CLIP"), fmt_n(ev.get("n_prompts")) if ev.get("n_prompts") else "many", names, pc_(sig["zeroshot"]))), near]
-        for qd in quality:
-            reasons.append(dict(name="Photo quality", value=None, tone="warn", text=qd["text"]))
-        return dict(on=True, kind=kind, note=note, in_collection=False, p=p, t=float(t), signals=sig,
-                    closest_prompt=ev["closest_prompt"], closest_is_egyptian=bool(ev["closest_is_egyptian"]), reasons=reasons, quality=quality, n_photos=len(items))
+        return dict(on=False, why=self.gate_why_off)
 
     # ---- analysis
     def same_object_rate(self, sim):
@@ -666,12 +423,14 @@ class Engine:
             if len(self.emb_cache) > 300:
                 old = next(iter(self.emb_cache))
                 self.emb_cache.pop(old)
-                self.clip_cache.pop(old, None)
-                self.qual_cache.pop(old, None)
             self.emb_cache[md5] = self.embed(data, md5)
-        if self.gate is not None and md5 not in self.clip_cache:
-            self.clip_cache[md5] = self.embed_clip(data, md5)
-            self.qual_cache[md5] = self.quality(data)
+        if self.gem:                                                           # the same photo saved again (other bytes, same picture) is still that collection photo
+            q0 = self.emb_cache[md5][0]
+            sims = self.E @ q0
+            j = int(np.argmax(sims))
+            print("  closest collection photo: similarity %.3f (treated as the same photo from %.2f)" % (float(sims[j]), NEAR_SAME), flush=True)
+            if float(sims[j]) >= NEAR_SAME:
+                return md5, self.E[j], int(self.meta.loc[j, "width"]), int(self.meta.loc[j, "height"]), j
         q, w, h = self.emb_cache[md5]
         return md5, q, w, h, None
 
@@ -692,8 +451,7 @@ class Engine:
     def analyze(self, data=None, sample_row=None, md5s=None, force=False):
         t0 = time.time()
         own_obj, own_photo = None, None
-        g_items, g_in, g_seed = [], 0, 0                                       # photos for the Egyptian check; photos already in the collection
-        qs_head, qc_head = None, None                                          # the single fingerprints of a several-photo query (for the trained head), and their CLIP fingerprints
+        g_items, g_in, g_seed = [], 0, 0                                       # photos already in the collection
         if sample_row is not None:                                             # a collection photo, its own file is left out
             row = int(sample_row)
             q, w, h = self.E[row], int(self.meta.loc[row, "width"]), int(self.meta.loc[row, "height"])
@@ -703,20 +461,13 @@ class Engine:
             for m, v in zip(md5s, vs):
                 if v[3] is not None:
                     g_in += 1
-                elif self.clip_cache.get(m) is not None:
-                    g_items.append((v[0], self.clip_cache[m], self.qual_cache.get(m, [])))
-            qs_head = [v[0] for v in vs]
-            qc_head = [self.clip_cache.get(m) for m in md5s]
             q = l2(np.mean([v[0] for v in vs], axis=0))
             w, h, row = vs[0][1], vs[0][2], None
             md5 = hashlib.md5("".join(md5s).encode()).hexdigest()
         else:
             md5, q, w, h, row = self.embed_cached(data)
-            qc_head = [self.clip_cache.get(md5)]
             if row is not None:
                 g_in = 1                                                       # the very same file is in the collection
-            elif self.clip_cache.get(md5) is not None:
-                g_items.append((q, self.clip_cache[md5], self.qual_cache.get(md5, [])))
         if sample_row is not None:
             g_in = 1
         g_seed = int(hashlib.md5((str(md5)).encode()).hexdigest()[:8], 16)
@@ -731,12 +482,18 @@ class Engine:
                 S[oi] = -np.inf                                                # its only photo: the object cannot be its own answer
             elif exact_key is not None:
                 S[oi] = -np.inf                                                # exact photo: the object itself is shown apart
-        top = np.argpartition(-S, 5)[:5]
-        top = top[np.argsort(-S[top])]
+        P_ = Handler.gemma.predict_fields(q) if (Handler.gemma is not None and exact_key is None) else {}
+        top = self.nearest5(S, P_)
         rows = pd.DataFrame({"neighbor_artifact_key": [self.keys[i] for i in top], "similarity": [float(S[i]) for i in top]})
         res, text = self.T.explain(self.gold, rows, self.calib, truth=None, n_collection=len(self.O))
+        if Handler.gemma is not None and exact_key is None:                    # the trained heads (assistant_heads.py) answer era / type / material / findspot from the photo; the percentage is measured on lots never seen
+            for f_ui, f_h in (("era", "era"), ("type", "type"), ("medium", "material"), ("site", "site")):
+                p_ = P_.get(f_h)
+                if p_:
+                    res["guesses"][f_ui] = dict(value=p_["answer"], p=p_["confidence"], top=[dict(value=a_, p=b_) for a_, b_ in p_["top3"]], source="model",
+                                                measured_accuracy=p_["measured_accuracy"], confidence="trained head")
 
-        top1 = float(S[top[0]])
+        top1 = float(np.max(S))                                                 # the real closest similarity (re-ranking does not change it)
         if exact_key is not None:
             verdict = dict(kind="exact", sim=1.0)
         else:
@@ -744,6 +501,16 @@ class Engine:
             kind = "unusual" if top1 < self.unusual_below else "strong" if top1 >= 0.95 else "good" if top1 >= 0.90 else "similar"
             verdict = dict(kind=kind, sim=top1, same_object_rate=rate, n=n, band_from=lo, unusual_below=self.unusual_below)
         gate = self.gate_result(g_items, verdict["kind"], n_in=g_in, seed=g_seed)
+        if Handler.gemma is not None and data is not None:                  # the Egyptian check of the Identify screen is Gemma's culture question
+            r_ = Handler.gemma.egyptian_fp(q, data, top1 if (exact_key is None and sample_row is None) else 1.0)                                  # the learned check (Train-GemmaGate.py) when it exists, else the language model's question
+            yes_, why_ = r_ if r_ is not None else Handler.gemma.egyptian(data)
+            if yes_ is not None:
+                gate = dict(gate or {})
+                gate.update(on=True, kind=("egyptian" if yes_ else "outside"), in_collection=(exact_key is not None), answer=why_, fixed=True, reasons=[], quality=[], p=None)
+            else:                                                              # the check did not run (model server not ready): say so, do not let the photo look checked
+                gate = dict(gate or {})
+                gate.update(on=False, why="THE EGYPTIAN CHECK DID NOT RUN (%s). The model server is not ready: wait for 'warm-up done' and send the photo again." % why_, answer=why_)
+                print("Egyptian check did not run:", why_, flush=True)
         if exact_key is not None:
             verdict["object"] = self.card(exact_key, row, 1.0)
         if sample_row is not None and verdict["kind"] != "exact":
@@ -762,17 +529,6 @@ class Engine:
                 d = pts.setdefault(nb["findspot"], dict(name=nb["findspot"], lat=nb["latitude"], lon=nb["longitude"], count=0))
                 d["count"] += 1
         head = None
-        if self.head is not None and own_photo is None and exact_key is None and g_in == 0:     # a photo the model has never seen
-            try:
-                head = self.head.answer(qs_head if qs_head is not None else [q], qc_head)
-            except Exception as ex:
-                print("trained head failed: %s: %s" % (type(ex).__name__, ex), flush=True)
-        if head:
-            try:
-                self.one_answer(res, head, [self.keys[i] for i in top])
-                head = None                                                      # everything the model says is in res["guesses"] now
-            except Exception as ex:
-                print("one answer failed (the two blocks are shown instead): %s: %s" % (type(ex).__name__, ex), flush=True)
         out = dict(verdict=verdict, gate=gate, head=head, atlas=self.where_on_atlas(top, S), fp=[round(float(x), 3) for x in q[:self.E.shape[1] // 2:8]], guesses=res["guesses"], neighbours=nbs, about_period=res.get("about_period"),
                    why=res["why"], limits=res["limits"], text=text, eras=self.eras,
                    neighbour_periods=[n_["period"] for n_ in res["neighbours"]], sites=list(pts.values()),
@@ -787,37 +543,6 @@ class Engine:
             out.update(head=None, guesses={}, neighbours=[], about_period=None, why=[], limits=[], text="", neighbour_periods=[], sites=[], atlas=None)
         self.n_requests += 1
         return clean(out)
-
-    ONE_FIELDS = (("era", "era", "Period"), ("type", "type", "Object type"), ("material", "medium", "Material"), ("site", "site", "Findspot (closest to)"))
-
-    def one_answer(self, res, head, keys):
-        """ONE answer per line: the trained model's (it already holds a vote of the nearest photos; merging in the vote of the five closest objects
-        did not make it better on lots held out). The five closest objects stay as the evidence: how many of them agree, and the sentences under 'Why'."""
-        new, why = {}, []
-        for task, f, noun in self.ONE_FIELDS:
-            h = head.get(task)
-            if not h or not h.get("top"):
-                continue
-            t1 = h["top"][0]
-            labs = [self.head.label_of(task, [r for r in self.photos_of.get(k, []) if self.valid[r]]) for k in keys]
-            have, agree = sum(1 for l in labs if l is not None), sum(1 for l in labs if l == t1["value"])
-            acc = h.get("measured")
-            lvl = "low" if acc is None else "high" if acc >= 0.8 else "fair" if acc >= 0.6 else "low"
-            new[f] = dict(value=t1["value"], agree=agree, of=len(keys), with_value=have, measured_accuracy=acc, confidence=lvl, source="model", p=t1["p"], top=h["top"])
-            s = "%s: %s (%d%% sure)." % (noun, t1["value"], round(100 * t1["p"]))
-            if acc is not None:
-                s += " Answers this sure were right %d%% of the time in our tests." % round(100 * acc)
-            nn_ = noun.split(" (")[0].lower()
-            s += (" %d of the %d closest object%s with a recorded %s agree." % (agree, have, "" if have == 1 else "s", nn_)) if have else (" None of the %d closest objects has a recorded %s." % (len(keys), nn_))
-            if acc is None or acc < 0.5:
-                s += " Treat it as a hint only."
-            why.append(s)
-        if not new:
-            return
-        res["guesses"] = dict(res["guesses"], **new)
-        res["why"] = why
-        if "era" in new:
-            res["about_period"] = self.T.period_facts(self.gold, new["era"]["value"])
 
     def views_of(self, key):
         """The usable photos of one object, in the museum's view order."""
@@ -935,11 +660,7 @@ class Engine:
         sort = q.get("sort", "oldest")
         look = q.get("look", "").strip()
         scores = None
-        if look and self.can_search_text():                                    # "what it looks like": the objects whose photos are closest to these words (the best LOOK_MAX)
-            tv = self.clip_text(look)
-            scores = (self.Oc @ tv)[self.cat_obj]
-            idx = idx[np.argsort(-scores[idx], kind="stable")][:self.LOOK_MAX]
-        elif sort == "title":
+        if sort == "title":
             idx = idx[np.argsort(self.cat_title_l[idx], kind="stable")]
         elif sort == "photos":
             idx = idx[np.lexsort((self.cat_title_l[idx], -d["n_photos"].values[idx]))]
@@ -1117,16 +838,44 @@ class Engine:
             choices = sorted([g["era"]] + others[:3], key=lambda n_: self.era_order.get(n_, 99))
         return clean(dict(photo_row=row, truth=truth, analysis=out, hit=hit, era_choices=choices))
 
-    # ---- the measured numbers (the Reliability screen)
-    RETRIEVAL_FALLBACK = [
-        ("clip-b16:emb", .4789, .5927, .6308, .5324), ("dinov2-small:cls", .5219, .6326, .6668, .5729), ("dinov2-small:mean", .5315, .643, .676, .5829),
-        ("dinov2-small:cls+mean", .5372, .6498, .6826, .5891), ("dinov2-base:cls", .5292, .631, .6646, .5764), ("dinov2-base:mean", .5425, .6457, .6757, .5902),
-        ("dinov2-base:cls+mean", .5463, .6521, .6832, .5951), ("dinov2-large:cls", .5235, .6251, .6586, .5705), ("dinov2-large:mean", .527, .6309, .6645, .5754),
-        ("dinov2-large:cls+mean", .5392, .6438, .6784, .5877)]
+    # ---- the measured numbers of the trained heads (assistant_heads_out): the Reliability screen draws them
+    def heads_reliability(self):
+        import re as _re
+        out = None
+        for d in (os.path.join(HERE, "..", "assistant", "assistant_heads_out"), r"D:\gold_app\assistant\assistant_heads_out"):
+            if os.path.exists(os.path.join(d, "results_predict.csv")):
+                out = d
+                break
+        if out is None:
+            return None
+        try:
+            R = pd.read_csv(os.path.join(out, "results_predict.csv"))
+            names = [("era", "Period"), ("type", "Object type"), ("site", "Findspot"), ("material", "Material")]
+            fields = []
+            for k, lab in names:
+                g = R[R["task"] == k]
+                fields.append(dict(key=k, label=lab, top1=float(g["accuracy"].mean()), top3=float(g["top3"].mean()), baseline=float(g["majority_baseline"].mean()), n=int(round(g["n_objects"].mean()))))
+            C = pd.read_csv(os.path.join(out, "confidence_table.csv"))
+            conf = {k: [dict(n=int(r["objects"]), acc=float(r["accuracy"])) for _, r in C[C["task"] == k].iterrows()] for k, _ in names}
+            G = pd.read_csv(os.path.join(out, "results_gate.csv"))
+            fin, hd = G.iloc[-1], G.iloc[0]
+            gate = dict(n_egyptian=int(fin["n_egyptian"]), n_other=int(fin["n_other"]),
+                        accept=float(fin["accept_egyptian"]) / 100, accept_lo=float(fin["accept_ci_lo"]) / 100, accept_hi=float(fin["accept_ci_hi"]) / 100,
+                        reject=float(fin["reject_other"]) / 100, reject_lo=float(fin["reject_ci_lo"]) / 100, reject_hi=float(fin["reject_ci_hi"]) / 100, auroc=float(fin["auroc"]),
+                        head_accept=float(hd["accept_egyptian"]) / 100, head_reject=float(hd["reject_other"]) / 100, head_auroc=float(hd["auroc"]))
+            groups = []
+            txt = open(os.path.join(out, "report.md"), encoding="utf-8").read()
+            for m in _re.finditer(r"^(web_(?:egypt|other)_\w+)\s+n=\s*(\d+)\s+([\d.]+)% / ([\d.]+)%", txt, _re.M):
+                groups.append(dict(group=m.group(1), n=int(m.group(2)), head=float(m.group(3)) / 100, final=float(m.group(4)) / 100, egyptian=m.group(1).startswith("web_egypt")))
+            return dict(fields=fields, confidence=conf, gate=gate, groups=groups)
+        except Exception as e:
+            print("reliability: heads results not read (%s)" % e, flush=True)
+            return None
 
+    # ---- the measured numbers (the Reliability screen)
     def reliability(self):
         rows, n_q = [], 27907
-        emb_dir = os.path.dirname(self.a.emb or os.path.join(self.a.root, "embeddings", "dinov2-base.npz"))
+        emb_dir = os.path.dirname(self.a.emb or os.path.join(self.a.root, "embeddings", "gemma_fp.npz"))
         import glob
         for f in sorted(glob.glob(os.path.join(emb_dir, "retrieval_*_summary.csv"))):
             try:
@@ -1137,13 +886,12 @@ class Engine:
                     n_q = int(r["n_queries"])
             except Exception:
                 pass
-        if not rows:
-            rows = list(self.RETRIEVAL_FALLBACK)
         rows.sort(key=lambda r: r[1])
         return clean(dict(
-            retrieval=[dict(name=r[0], r1=r[1], r5=r[2], r10=r[3], mrr=r[4], chosen=(r[0] == "dinov2-base:cls+mean")) for r in rows], n_queries=n_q,
+            retrieval=[dict(name=r[0], r1=r[1], r5=r[2], r10=r[3], mrr=r[4], chosen=(r[0] == "gemma")) for r in rows], n_queries=n_q,
             same_bins=[dict(lo=a, hi=b, rate=c, n=n) for a, b, c, n in self.same_bins], unusual_below=self.unusual_below,
             gate=dict(self.gate_status(), groups=self.gate_groups, ablation=self.gate_abl),
+            heads=self.heads_reliability(),
             calib=self.calib, objects=int(len(self.O)), photos=int(self.valid.sum()),
             pairs=dict(same_median=float(np.median(self.same_pairs)), diff_median=float(np.median(self.diff_pairs)),
                        same_q=[float(np.quantile(self.same_pairs, q)) for q in (.1, .25, .5, .75, .9)],
@@ -1208,18 +956,14 @@ class Engine:
     def gate_status(self):
         if self.gate is None:
             return dict(on=False, why=self.gate_why_off)
-        if self.gate == "mock":
-            return dict(on=True, mock=True)
-        i = self.gate.info
-        return dict(on=True, t=self.gate.t, built=i.get("built"), rows_pos=i.get("rows_pos"), rows_neg=i.get("rows_neg"))
+        return dict(on=False, why=self.gate_why_off)
 
     def status(self):
         museums = self.gold.loc[self.gold["artifact_key"].isin([k for k in self.keys if k is not None]), "museum_name"].value_counts()
         museums = museums.iloc[sorted(range(len(museums)), key=lambda i: museum_rank(museums.index[i]))]     # same order everywhere: the Louvre last
-        return dict(model="DINOv2-base", fingerprint="cls + mean", device=self.gpu, gate=self.gate_status(), objects=int(len(self.O)), photos=int(self.valid.sum()),
+        return dict(model="Gemma 4 E4B (fine-tuned)", fingerprint="Gemma vision tower", device=self.gpu, gate=self.gate_status(), objects=int(len(self.O)), photos=int(self.valid.sum()),
                     museums={k: int(v) for k, v in museums.items()}, unusual_below=self.unusual_below, same_bins=self.same_bins,
-                    head=(dict(tasks=sorted(self.head.m["tasks"]), built=self.head.m.get("built")) if self.head is not None else None),
-                    text_search=bool(self.can_search_text()),
+                    head=None, text_search=False,
                     louvre=dict(titles_en=len(self.lou.title_en), types_en=len(self.lou.type_en), periods_fr=len(self.lou.period_fr), credits=len(self.lou.credits[0])),
                     samples=[dict(s, photo_row=s["row"]) for s in self.samples])
 
@@ -1319,7 +1063,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/api/ask":                                         # the assistant: a question (and maybe a photo) -> an answer from the records
                 if Handler.ask is None:
                     return self.json({"error": "The assistant is not loaded: " + (Handler.ask_why or "unknown reason")}, 503)
-                return self.json(clean(Handler.ask.handle(json.loads(body), lambda data: e.analyze(data=data), lister=e.catalog_items, eras=e.eras)))
+                return self.json(clean(Handler.ask.handle(json.loads(body), lambda data: (gemma_for_ask(e, data) if Handler.gemma else e.analyze(data=data)), lister=e.catalog_items, eras=e.eras)))
             if self.path == "/api/analyze":
                 if "json" in (self.headers.get("Content-Type") or ""):
                     j = json.loads(body)
@@ -1335,6 +1079,32 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(404, b"not found", "text/plain")
         except Exception as ex:
             return self.json({"error": "%s: %s" % (type(ex).__name__, ex)}, 500)
+
+
+def gemma_for_ask(e, data):
+    """the assistant's photo step by Gemma alone; the closest objects get their photo row so the Ask screen can show them"""
+    r = Handler.gemma.analyze(data)
+    row = e.row_of_md5.get(hashlib.md5(data).hexdigest())                       # the very same file is in the collection: it is that object, whatever the Egyptian check says
+    if row is None:
+        try:
+            row = e.embed_cached(data)[4]                                         # or the same picture saved again (near-identical fingerprint)
+        except Exception:
+            row = None
+    key0 = e.row_key.get(int(row)) if row is not None else None
+    if key0 is not None and key0 in e.gold_i.index:
+        g = e.gold_i.loc[key0]
+        r["verdict"] = {"kind": "exact", "sim": 1.0, "object": dict(museum=g["museum_name"], object_number=g["object_number"], title=g["title"], artifact_key=key0, row=int(row), similarity=1.0)}
+        r["gate"] = {"on": True, "kind": "egyptian", "in_collection": True, "fixed": True, "answer": "in the collection"}
+        r["neighbours"] = [n for n in (r.get("neighbours") or []) if n.get("artifact_key") != key0]
+    for nb in r.get("neighbours") or []:
+        k = nb.get("artifact_key")
+        try:
+            vs = e.views_of(k) if k in e.gold_i.index else []
+        except Exception:
+            vs = []
+        if vs:
+            nb["row"] = int(vs[0])
+    return r
 
 
 def load_ask(a):
@@ -1356,28 +1126,38 @@ def load_ask(a):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=r"D:\data\bronze", help="folder with images, images_extra and embeddings")
-    ap.add_argument("--emb", default=r"D:\data\bronze\embeddings_all\dinov2-base.npz", help="DINOv2-base fingerprints of Met + Cleveland + Louvre (made by Embed-Images.py and joined by Merge-Embeddings.py)")
+    ap.add_argument("--emb", default=r"D:\data\gemma_index\viewer\gemma_fp.npz", help="Gemma fingerprints of Met + Cleveland + Louvre photos")
     ap.add_argument("--flat", default=r"C:\Users\ebrahem\OneDrive\Desktop\egyptain lakehouse\2_Flattened_Gold_Layer_Dataset\gold_flat_artifact.csv")
-    ap.add_argument("--out", default=r"D:\gold_app\image_model_output_v3", help="folder with object_neighbors_top5.csv and tutor_calibration.json")
-    ap.add_argument("--gate", default=r"D:\gold_app\gate_output_v2\egypt_gate.npz", help="the Egyptian check (version 2, made by Train-EgyptGate2.py; the viewer runs without it, with the check OFF)")
-    ap.add_argument("--no-gate", action="store_true", help="switch the Egyptian check off")
+    ap.add_argument("--out", default=r"D:\data\gemma_index\viewer", help="folder with object_neighbors_top5.csv and tutor_calibration.json")
     ap.add_argument("--credits", default="", help="Louvre photo credits (default: <root>\\louvre_photos\\louvre_image_credits.csv; the download log in the same folder is read too)")
-    ap.add_argument("--clip-emb", default=r"D:\data\bronze\embeddings_all_clip\clip-l14.npz", help="CLIP-L/14 fingerprints of the same photos (Embed-Images.py --model clip-l14, merged by Merge-Embeddings.py): turns on 'search by what it looks like'")
-    ap.add_argument("--head", default=r"D:\gold_app\image_head_output\image_head_final.joblib", help="the period / kind / findspot model made by Train-ImageHead.py (optional)")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--ask-code", default=r"D:\gold_app\assistant", help="folder with the assistant's code (ask_api.py, ask_engine.py, ...)")
     ap.add_argument("--ask-out", default=r"D:\gold_app\assistant\data", help="the assistant's data folder (cards.jsonl, claim_lexicon.json)")
     ap.add_argument("--ask-url", default="http://127.0.0.1:8770", help="the model server (model_server.py); without it the Ask screen runs in demo mode")
     ap.add_argument("--no-ask", action="store_true", help="do not load the assistant (the Ask screen then says it is off)")
     ap.add_argument("--cpu", action="store_true", help="keep the photo models on the processor, so the graphics card is free for the assistant's language model")
-    ap.add_argument("--lite", action="store_true", help="lighter start: photo questions still work (DINOv2), but the CLIP model, the Egyptian check, 'what it looks like' search and the trained head are not loaded")
     ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--photo-gemma-later", action="store_true", help="do not load the photo step's own Gemma at start (it is loaded on the first photo); needed when the model server already holds Gemma on a 16 GB laptop")
     ap.add_argument("--mock", action="store_true", help="test the interface without the model (do not use for the doctor)")
-    a = ap.parse_args()
+    a, ignored = ap.parse_known_args()                                         # options of older shortcuts (the removed photo models) are ignored
+    if ignored:
+        print("ignored old options: %s" % " ".join(ignored), flush=True)
     if a.cpu:
         os.environ["CUDA_VISIBLE_DEVICES"] = "-1"                                # must be set before torch is imported (the engine does that)
     Handler.engine = Engine(a)
     Handler.ask, Handler.ask_why = load_ask(a)
+    Handler.gemma = None
+    Handler.gemma_why = "not loaded at start (--photo-gemma-later); it is tried on the first photo"
+    if not a.photo_gemma_later:
+        try:
+            if a.ask_code not in sys.path:
+                sys.path.insert(0, a.ask_code)
+            import gemma_analyze
+            Handler.gemma = gemma_analyze.GemmaAnalyzer()
+            print("gemma photo step: ready (culture check + closest objects)", flush=True)
+        except Exception as ex:
+            Handler.gemma_why = "%s: %s" % (type(ex).__name__, str(ex)[:300])
+            print("Gemma could not start: " + Handler.gemma_why + "  (it is tried again on the first photo)", flush=True)
     print("assistant: %s" % ("ready (%s)" % Handler.ask.mode() if Handler.ask else "OFF - " + Handler.ask_why), flush=True)
     srv = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
     url = "http://127.0.0.1:%d" % a.port

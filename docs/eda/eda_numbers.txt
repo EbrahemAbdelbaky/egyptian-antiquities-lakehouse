@@ -1,0 +1,33 @@
+Objects in the flat file: 69,250
+Duplicate rows: 0; duplicate artifact_key: 0
+
+Per museum:
+             objects  with_site  with_date  with_ruler  doc_score  with_site_n
+museum_name                                                                   
+Cleveland       1381     0.0043     1.0000         NaN     0.5022            6
+Louvre         39710     0.3544     0.7836         NaN     0.6407        14075
+Met            28159     0.6764     1.0000      0.4069     0.7318        19047
+
+With a site: 33,128 of 69,250 (47.8%)
+Mean documentation score (all objects): 0.675
+Objects whose begin year is later than the end year: 138
+
+Objects per period (top 8):
+era_name
+New Kingdom                    21427
+Late Period                    10057
+Undated                         8593
+Middle Kingdom                  7562
+Roman Period                    7077
+Third Intermediate Period       3971
+Ptolemaic Period                3545
+Prehistoric and Predynastic     1647
+
+Share of objects with each field, by museum:
+             has_site  has_date  has_period_text  has_region  has_excavation  has_ruler
+museum_name                                                                            
+Cleveland      0.0043    1.0000              NaN         NaN             NaN        NaN
+Louvre         0.3544    0.7836           0.7836         NaN             NaN        NaN
+Met            0.6764    1.0000           1.0000       0.713          0.5955     0.4069
+
+Met objects: 28,159; with a recorded site: 19,047; without: 9,112

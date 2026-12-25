@@ -70,7 +70,7 @@ class _Base:
         self.adapter = adapter
         self.lock = threading.Lock()
 
-    def generate(self, messages: list[dict], images: list) -> str:
+    def generate(self, messages: list[dict], images: list, no_adapter: bool = False) -> str:
         import torch
         chat = to_chat(messages, images, self.system_mode, self.max_side)
         with self.lock:
@@ -84,8 +84,48 @@ class _Base:
             dev = "cuda" if torch.cuda.is_available() else "cpu"            # not model.device: with the embeddings offloaded to RAM the first weight may sit on the CPU
             inputs = inputs.to(dev, dtype=self.dtype) if self.dtype is not None else inputs.to(dev)
             with torch.inference_mode():
-                out = self.model.generate(**inputs, max_new_tokens=MAX_NEW, do_sample=False, use_cache=True)
+                if no_adapter and hasattr(self.model, "disable_adapter"):     # a question the adapter was not trained for (is this photo Egyptian?): the base model answers it
+                    with self.model.disable_adapter():
+                        out = self.model.generate(**inputs, max_new_tokens=MAX_NEW, do_sample=False, use_cache=True)
+                else:
+                    out = self.model.generate(**inputs, max_new_tokens=MAX_NEW, do_sample=False, use_cache=True)
             return self.tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True).strip()
+
+
+    def embed(self, images: list, soft_tokens: int = 280) -> dict:
+        """the photo fingerprint from THIS model's own vision tower (same steps as gemma_vision.VisionEncoder.embed), so the Viewer does not
+        have to load a second copy of Gemma's eyes next to this one: {"pre": [d1 floats per image], "post": [d2 floats per image]}"""
+        import copy
+        import torch
+        if not hasattr(self, "_vis"):
+            tower = embed = None
+            for name, m in self.model.named_modules():
+                if tower is None and name.endswith("vision_tower"):
+                    tower = m
+                if embed is None and name.endswith("embed_vision"):
+                    embed = m
+            if tower is None or embed is None:
+                raise RuntimeError("this model has no vision_tower / embed_vision")
+            self._vis = (tower, embed, {})
+        tower, embed, ips = self._vis
+        if soft_tokens not in ips:
+            ip = copy.deepcopy(self.processor.image_processor)
+            ip.max_soft_tokens = int(soft_tokens)
+            ips[soft_tokens] = ip
+        ip = ips[soft_tokens]
+        p0 = next(tower.parameters())
+        pre, post = [], []
+        with self.lock:
+            for im in images:
+                feats = ip([im.convert("RGB")], return_tensors="pt")
+                pv = feats["pixel_values"].to(p0.device, p0.dtype)
+                pos = feats["image_position_ids"].to(p0.device)
+                with torch.inference_mode():
+                    h = tower(pixel_values=pv, pixel_position_ids=pos).last_hidden_state
+                    q = embed(inputs_embeds=h.to(next(embed.parameters()).dtype))
+                pre.append(h.float().mean(0).cpu().tolist())
+                post.append(q.float().mean(0).cpu().tolist())
+        return {"pre": pre, "post": post}
 
 
 class UnslothGenerator(_Base):
@@ -423,6 +463,17 @@ def make_handler(gen):
             return self._json({"error": "not found"}, 404)
 
         def do_POST(self):
+            if self.path == "/embed":
+                try:
+                    n = int(self.headers.get("Content-Length", "0"))
+                    if n <= 0 or n > MAX_BODY:
+                        return self._json({"error": "empty or too large"}, 400)
+                    j = json.loads(self.rfile.read(n))
+                    return self._json(gen.embed(decode_images(j.get("images")), int(j.get("soft_tokens", 280))))
+                except Exception as e:
+                    import traceback
+                    traceback.print_exc()
+                    return self._json({"error": f"{type(e).__name__}: {e}"}, 500)
             if self.path != "/generate":
                 return self._json({"error": "not found"}, 404)
             try:
@@ -430,7 +481,7 @@ def make_handler(gen):
                 if n <= 0 or n > MAX_BODY:
                     return self._json({"error": "empty or too large"}, 400)
                 j = json.loads(self.rfile.read(n))
-                text = gen.generate(j["messages"], decode_images(j.get("images")))
+                text = gen.generate(j["messages"], decode_images(j.get("images")), bool(j.get("no_adapter")))
                 return self._json({"text": text})
             except Exception as e:
                 import traceback

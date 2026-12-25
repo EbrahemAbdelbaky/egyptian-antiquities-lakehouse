@@ -24,7 +24,7 @@ registerScreen("reliability", (() => {
     for (let t = 0; t <= 0.8001; t += 0.2) s.append(svg("line", { x1: x(t), x2: x(t), y1: T - 8, y2: H - 28, stroke: "rgba(195, 205, 221,.22)" }), svg("text", { x: x(t), y: H - 10, "text-anchor": "middle", "font-size": 13, fill: "#C3CDDD", text: Math.round(t * 100) + "%" }));
     rows.forEach((r, i) => {
       const y = T + i * rowH + 6, g = svg("g", { class: "rrow" + (r.chosen ? " chosen" : "") });
-      g.append(svg("text", { x: L - 12, y: y + 17, "text-anchor": "end", "font-size": 15, "font-weight": r.chosen ? 700 : 400, fill: r.chosen ? "#F6DC85" : "#F5EEDB", text: r.name.replace("dinov2", "DINOv2").replace("clip-b16:emb", "CLIP b16") + (r.chosen ? "  ★" : "") }));
+      g.append(svg("text", { x: L - 12, y: y + 17, "text-anchor": "end", "font-size": 15, "font-weight": r.chosen ? 700 : 400, fill: r.chosen ? "#F6DC85" : "#F5EEDB", text: r.name + (r.chosen ? "  ★" : "") }));
       const seg = (a, b, col, op) => svg("rect", { x: x(a), y, width: Math.max(0, x(b) - x(a)), height: 24, fill: col, opacity: op });
       g.append(seg(0, r.r1, r.chosen ? "#E3B94C" : "#3A72D6", 1), seg(r.r1, r.r5, r.chosen ? "#E3B94C" : "#3A72D6", .72), seg(r.r5, r.r10, r.chosen ? "#E3B94C" : "#3A72D6", .42));
       g.append(svg("rect", { x: x(r.r1) - 1, y: y - 1, width: 2, height: 26, fill: "#0C131D" }));
@@ -124,31 +124,98 @@ registerScreen("reliability", (() => {
     return p;
   }
 
+
+  /* the trained heads: how often each answer was right on objects from acquisition lots never seen in training */
+  const HCOL = { era: "#2CC2B2", type: "#E3B94C", site: "#7FB0FF", material: "#E5705A" };
+  function headsChart(H) {
+    const rows = H.fields, W = 820, rowH = 40, T = 14, L = 150, R = 250, Hh = T + rows.length * rowH + 34, x = (v) => L + v * (W - L - R);
+    const s = svg("svg", { viewBox: "0 0 " + W + " " + Hh, class: "chart", role: "img", "aria-label": "How often each answer of the trained models was right" });
+    for (let t = 0; t <= 1.0001; t += 0.25) s.append(svg("line", { x1: x(t), x2: x(t), y1: T - 6, y2: Hh - 30, stroke: "rgba(195, 205, 221,.22)" }), svg("text", { x: x(t), y: Hh - 10, "text-anchor": "middle", "font-size": 13, fill: "#C3CDDD", text: Math.round(t * 100) + "%" }));
+    rows.forEach((r, i) => {
+      const y = T + i * rowH + 6, g = svg("g", {}), col = HCOL[r.key] || "#3A72D6";
+      g.append(svg("text", { x: L - 12, y: y + 17, "text-anchor": "end", "font-size": 15, fill: "#F5EEDB", text: r.label }),
+        svg("rect", { x: x(0), y, width: x(r.top3) - x(0), height: 24, fill: col, opacity: .42 }),
+        svg("rect", { x: x(0), y, width: x(r.top1) - x(0), height: 24, fill: col }),
+        svg("rect", { x: x(r.baseline) - 1, y: y - 3, width: 2.5, height: 30, fill: "#0C131D" }),
+        svg("text", { x: x(r.top3) + 10, y: y + 17, "font-size": 14, fill: "#F5EEDB", text: pc(r.top1) + " first \u00b7 " + pc(r.top3) + " in three" }));
+      const hit = svg("rect", { x: 0, y: y - 6, width: W, height: rowH - 4, fill: "transparent" });
+      hit.addEventListener("mousemove", (e) => tipShow(e, r.label, ["Right at the first answer: " + pc(r.top1), "Right answer among the first three: " + pc(r.top3), "Always giving the most common answer: " + pc(r.baseline), fmt(r.n) + " objects in each test"]));
+      hit.addEventListener("mouseleave", tipHide); g.append(hit); s.append(g);
+    });
+    return s;
+  }
+  const HGROUP = { web_egypt_display: "Egyptian: display-case photos", web_egypt_funerary: "Egyptian: funerary objects", web_egypt_reliefs: "Egyptian: reliefs", web_egypt_small: "Egyptian: small objects",
+    web_egypt_statues: "Egyptian: statues", web_egypt_vessels: "Egyptian: vessels", web_other_etruscan: "Etruscan", web_other_greek_pottery: "Greek pottery", web_other_greek_sculpture: "Greek sculpture",
+    web_other_greek_terracotta: "Greek terracotta", web_other_near_east: "Near Eastern", web_other_roman: "Roman", web_other_world: "Other cultures" };
+  function headsGatePanel(H) {
+    const G = H.gate, p = el("section", { class: "panel wide" }, el("h3", { text: "Is it an Egyptian museum piece?" }));
+    p.append(el("p", { class: "sub", text: "Before guessing anything, the viewer asks whether the photo looks like an Egyptian museum piece. It was tested on " + fmt(G.n_egyptian + G.n_other) + " photographs from the web that were never used to train it or to set its cut-off: " + fmt(G.n_egyptian) + " Egyptian and " + fmt(G.n_other) + " from other cultures." }));
+    const big = (n, l) => el("div", { class: "bigstat" }, el("b", { text: n }), el("span", { text: l }));
+    p.append(el("div", { class: "bigstats" },
+      big(pc(G.accept), "Egyptian photos accepted (" + pc(G.accept_lo) + " to " + pc(G.accept_hi) + ")"),
+      big(pc(G.reject), "other photos rejected (" + pc(G.reject_lo) + " to " + pc(G.reject_hi) + ")"),
+      big(G.auroc.toFixed(3), "AUROC, a score that does not depend on the cut-off (1.0 is perfect, 0.5 a coin flip)")));
+    p.append(el("p", { class: "sub", text: "It reads the picture with a small trained model, asks Gemma which culture the photo shows, and measures how close it is to the collection. The cut-off weighs rejecting a non-Egyptian photo (0.6) a little above accepting an Egyptian one (0.4), because guessing the era of an object that is not Egyptian is the more visible mistake. Each bar below is one kind of photo: the share judged right by all three signals together." }));
+    const section = (title, rows) => {
+      if (!rows.length) return;
+      p.append(el("h4", { class: "gate-sub", text: title }));
+      const box = el("div", { class: "gate-rows" });
+      for (const r of rows) {
+        const nm = HGROUP[r.group] || r.group.replace(/^web_(egypt|other)_/, "").replace(/_/g, " ");
+        box.append(el("div", { class: "gate-row" }, el("span", { class: "gname", text: nm, title: nm }),
+          el("span", { class: "gbar", role: "img", "aria-label": nm + ": " + Math.round(100 * r.final) + "% right", title: fmt(r.n) + " photos: " + pc(r.final) + " right with all three signals, " + pc(r.head) + " with the small trained model alone" },
+            el("i", { class: "good", style: "width:" + (100 * r.final).toFixed(1) + "%" }), el("i", { class: "bad", style: "width:" + (100 - 100 * r.final).toFixed(1) + "%" })),
+          el("span", { class: "gnum", text: Math.round(100 * r.final) + "% (" + Math.round(100 * r.head) + "%)" })));
+      }
+      p.append(box);
+    };
+    section("Egyptian museum pieces: the right answer is \u201cyes\u201d", H.groups.filter((r) => r.egyptian));
+    section("Other cultures: the right answer is \u201cno\u201d", H.groups.filter((r) => !r.egyptian));
+    p.append(el("p", { class: "foot", text: "The number in brackets is the small trained model alone. Photos taken in museum display cases and vessels are the hardest Egyptian groups. Among the other cultures, Near Eastern pieces and the mixed \u201cother\u201d group are rejected least often." }));
+    return p;
+  }
+  const BINS = ["0\u201330%", "30\u201340%", "40\u201350%", "50\u201360%", "60\u201370%", "70\u201380%", "80\u201390%", "90\u2013100%"];
+  function confTable(H) {
+    const ks = [["era", "Period"], ["type", "Object type"], ["site", "Findspot"], ["material", "Material"]];
+    const t = el("table", { class: "gate-abl" }, el("tr", {}, el("th", { text: "When it says it is" }), ...ks.map(([, l]) => el("th", { text: l }))));
+    for (let i = BINS.length - 1; i >= 0; i--) t.append(el("tr", {}, el("td", { text: BINS[i] + " sure" }), ...ks.map(([k]) => { const b = (H.confidence[k] || [])[i]; return el("td", { text: b ? Math.round(100 * b.acc) + "%" : "\u2013" }); })));
+    return t;
+  }
+
   return {
     async build(root) {
-      const rel = await loadRel(), C = rel.calib, chosen = rel.retrieval.find((r) => r.chosen) || rel.retrieval[rel.retrieval.length - 1];
+      const rel = await loadRel(), H = rel.heads, chosen = rel.retrieval.find((r) => r.chosen) || rel.retrieval[rel.retrieval.length - 1];
       const big = (n, l) => el("div", { class: "bigstat" }, el("b", { text: n }), el("span", { text: l }));
       const leg = (items) => el("div", { class: "legend-row" }, ...items.map(([c, t, o]) => el("span", {}, el("i", { style: "background:" + c + ";opacity:" + (o || 1) }), t)));
+      const fld = (k) => (H ? H.fields.find((f) => f.key === k) : null);
+      const stats = [big(fmt(rel.objects), "objects searched"), big(fmt(rel.photos), "usable photos")];
+      if (H) stats.push(big(pc(H.gate.accept), "Egyptian photos accepted"), big(pc(H.gate.reject), "other photos rejected"), big(pc(fld("type").top1), "object type right"));
+      else stats.push(big(pc(chosen.r1), "right object found first"), big(pc(chosen.r5), "right object in the first five"));
+      const panels = [];
+      if (H) panels.push(el("section", { class: "panel wide" }, el("h3", { text: "How good are the answers?" }),
+        el("p", { class: "sub", text: "Period, object type, findspot and material are each answered by a small model trained on the photos of the Met, Cleveland and the Louvre. It was tested on objects from acquisition lots it had never seen, three times with different splits. The solid bar is how often its first answer was right, the light bar how often the right one was among its first three, and the dark tick what always giving the most common answer would score." }),
+        leg([["#C3CDDD", "First answer"], ["#C3CDDD", "Right one among the first three", .42]]), headsChart(H),
+        el("p", { class: "foot", text: "The material is learned from the Met and Cleveland records only, because the Louvre's records give none. The findspot is the weakest line: many sites look alike, so read it as a hint." })));
+      if (H) panels.push(headsGatePanel(H));
+      else panels.push(gatePanel(rel.gate));
+      panels.push(el("section", { class: "panel wide" }, el("h3", { text: "Finding the closest objects" }), el("p", { class: "sub", text: "The five closest objects on the Identify screen are the evidence. To test the search, each of " + fmt(rel.n_queries) + " photos was hidden and searched for. The bar shows how often its own object came back first (solid), within five (medium) and within ten (light)." }),
+        leg([["#3A72D6", "First place"], ["#3A72D6", "Within 5", .72], ["#3A72D6", "Within 10", .42]]), retrievalChart(rel)));
+      panels.push(el("section", { class: "panel" }, el("h3", { text: "How close must a match be?" }), el("p", { class: "sub", text: "When the closest photo is closer, it more often shows the same object. This is what the closeness gauge on the Identify screen is read against." }), binsChart(rel),
+        el("p", { class: "foot", text: "Below " + rel.unusual_below.toFixed(2) + " the viewer says the photo is unlike the collection: only 1 object in 100 has a nearest neighbour that far." })));
+      if (H) panels.push(el("section", { class: "panel" }, el("h3", { text: "How good is each guess?" }), el("p", { class: "sub", text: "How often an answer was right, by how sure the model said it was, on objects it had never seen. This is where the keys on the Identify screen come from." }), confTable(H)));
+      panels.push(el("section", { class: "panel" }, el("h3", { text: "Same object or different?" }), el("p", { class: "sub", text: "Closeness of two photos of the same object compared with two photos of different objects. The overlap in the middle is why twins and look-alikes get mixed up." }), leg([["#2CC2B2", "Same object"], ["#E5705A", "Different objects"]]), pairsChart(rel)));
+      panels.push(el("section", { class: "panel" }, el("h3", { text: "What these numbers do not say" }),
+        el("ul", { class: "plain" },
+          el("li", { text: "They are for museum photographs. A phone photo of a shelf, a street or a shop window has not been tested yet; expect lower closeness and lower confidence." }),
+          el("li", { text: "A close match means the objects look alike, not that they are the same, nor that either is genuine." }),
+          el("li", { text: "The Egyptian check looks for museum pieces. A pyramid, a temple or a holiday snapshot is Egyptian but not a museum piece, and may be answered \u201cno\u201d. Near Eastern pieces and cultures with few training photos are the hardest to reject: see the groups above." }),
+          el("li", { text: "The Egyptian check was tested on photographs from the web. Photos taken in museum display cases were harder than the others, so expect a little less there." }),
+          el("li", { text: "The answers are for the Met, Cleveland and the Louvre. For a museum that is not among them, the findspot in particular is close to a guess." }))));
       root.append(el("div", { class: "page" },
         el("div", { class: "page-head" }, el("h1", { text: "How far can you trust it?" }),
           el("p", { text: "Every number on this page was measured, not assumed. Hover a bar or a point for the detail." })),
-        el("div", { class: "bigstats" }, big(fmt(rel.objects), "objects searched"), big(fmt(rel.photos), "usable photos"), big(pc(chosen.r1), "right object found first"), big(pc(chosen.r5), "right object in the first five"), big(pc(C.fields.era.overall), "period right (time-forward)")),
-        el("div", { class: "rel-grid" },
-          el("section", { class: "panel wide" }, el("h3", { text: "Finding the right object" }), el("p", { class: "sub", text: "Each photo of " + fmt(rel.n_queries) + " was hidden and searched for. The bar shows how often its own object came back first (solid), within five (medium) and within ten (light). The star marks the fingerprint the viewer uses; larger models did not help." }),
-            leg([["#3A72D6", "First place"], ["#3A72D6", "Within 5", .72], ["#3A72D6", "Within 10", .42]]), retrievalChart(rel)),
-          gatePanel(rel.gate),
-          el("section", { class: "panel" }, el("h3", { text: "How close must a match be?" }), el("p", { class: "sub", text: "When the closest photo is closer, it more often shows the same object. This is what the closeness gauge on the Identify screen is read against." }), binsChart(rel),
-            el("p", { class: "foot", text: "Below " + rel.unusual_below.toFixed(2) + " the viewer says the photo is unlike the collection: only 1 object in 100 has a nearest neighbour that far." })),
-          el("section", { class: "panel" }, el("h3", { text: "How good is each guess?" }), el("p", { class: "sub", text: "Measured on " + fmt(C.fields.era.queries) + " objects acquired after the ones searched. The more of the five closest objects agree, the more often the answer is right. Hollow points rest on fewer than 100 objects." }), accuracyChart(rel)),
-          el("section", { class: "panel" }, el("h3", { text: "Same object or different?" }), el("p", { class: "sub", text: "Closeness of two photos of the same object compared with two photos of different objects. The overlap in the middle is why twins and look-alikes get mixed up." }), leg([["#2CC2B2", "Same object"], ["#E5705A", "Different objects"]]), pairsChart(rel)),
-          el("section", { class: "panel" }, el("h3", { text: "What these numbers do not say" }),
-            el("ul", { class: "plain" },
-              el("li", { text: "They are for museum photographs. A phone photo of a shelf, a street or a shop window has not been tested yet; expect lower closeness and lower confidence." }),
-              el("li", { text: "A close match means the objects look alike, not that they are the same, nor that either is genuine." }),
-              el("li", { text: "The Egyptian check looks for museum pieces. A pyramid, a temple or a holiday snapshot is Egyptian but not a museum piece, and may be answered \u201cno\u201d. Greek, Roman and Egyptian-style pieces are the hardest cases: see the groups above." }),
-              el("li", { text: "In the older leave-one-out test the period looked 77% right. The time-forward test, which only searches objects acquired earlier, gives " + pc(C.fields.era.overall) + ". The viewer uses the lower, honest figure." }),
-              el("li", { text: "For the findspot, a model that only reads the museum's table reached 54% where the images alone reach 38%. The images are best used to find similar objects, not to name the findspot." })))),
-      ));
+        el("div", { class: "bigstats" }, ...stats),
+        el("div", { class: "rel-grid" }, ...panels)));
     },
     hide() { tipHide(); },
   };
@@ -160,11 +227,11 @@ registerScreen("reliability", (() => {
 registerScreen("how", (() => {
   let root, stepNo = 0, timer = null, panel, rail, auto = true, rel = null, atlasD = null;
   const STEPS = [
-    ["It looks", "The photo is shrunk to 224 × 224 pixels and cut into a grid of 256 small patches. A vision model, DINOv2, reads every patch."],
-    ["It makes a fingerprint", "The model turns the whole picture into a list of 1,536 numbers, a fingerprint of its shape, material and surface. Two photos of the same thing give lists that look alike."],
-    ["It searches the collection", "The fingerprint is measured against every object in the collection. Objects that look alike sit close together; the five nearest to your photo are the answer."],
-    ["The neighbours vote", "Each of the five nearest objects votes for a period, an object type, a material and a findspot. One ankh for each that agrees."],
-    ["It weighs its answer", "A vote is not a probability. The viewer looks up how often a vote like this was right in our own tests and shows that number, so a weak answer says it is weak."],
+    ["It looks", "Gemma, the assistant's own model, first checks that the photo shows an Egyptian museum piece. Then its vision part reads the picture in small patches."],
+    ["It makes a fingerprint", "Gemma turns the whole picture into a list of 256 numbers, a fingerprint of its shape, material and surface. Two photos of the same thing give lists that look alike."],
+    ["It searches the collection", "The fingerprint is measured against every object in the collection. Objects that look alike sit close together; the five nearest to your photo are the evidence."],
+    ["Four small models answer", "Four small models, trained on the fingerprints of the Met, Cleveland and Louvre photos, each give one answer: the period, the object type, the material and the findspot, with how sure they are."],
+    ["It weighs its answer", "A model's own confidence is not a probability. The viewer looks up how often an answer this sure was right on objects the models had never seen, and shows that number, so a weak answer says it is weak."],
   ];
 
   function visual(i) {
@@ -175,13 +242,13 @@ registerScreen("how", (() => {
       s.append(svg("image", { href: src || "", x: 20, y: 20, width: 280, height: 280, preserveAspectRatio: "xMidYMid slice" }));
       for (let k = 0; k <= 16; k++) { const p = 20 + k * 17.5; s.append(svg("line", { x1: p, x2: p, y1: 20, y2: 300, stroke: "#F6DC85", "stroke-width": .8, opacity: .8, class: "gl", style: "--d:" + k * 40 + "ms" }), svg("line", { y1: p, y2: p, x1: 20, x2: 300, stroke: "#F6DC85", "stroke-width": .8, opacity: .8, class: "gl", style: "--d:" + k * 40 + "ms" })); }
       for (let n = 0; n < 40; n++) s.append(svg("rect", { x: 20 + (n * 7 % 16) * 17.5, y: 20 + ((n * 11 + 3) % 16) * 17.5, width: 17.5, height: 17.5, fill: "#2CC2B2", class: "shim", style: "--d:" + (n * 130) + "ms" }));
-      box.append(s, el("p", { class: "cap", text: "16 × 16 patches" }));
+      box.append(s, el("p", { class: "cap", text: "The picture is read in small patches (illustration)" }));
     } else if (i === 1) {
       const real = current && current.fp, vals = real || Array.from({ length: 96 }, (_, k) => Math.sin(k * 1.7) * Math.cos(k * 0.37) * 0.8);
       const s = svg("svg", { viewBox: "0 0 480 220", class: "hv-svg" }), mx = Math.max(...vals.map(Math.abs)) || 1;
       vals.forEach((v, k) => { const h = Math.abs(v) / mx * 90 + 4; s.append(svg("rect", { x: 10 + k * 4.9, y: v >= 0 ? 110 - h : 110, width: 3.4, height: h, fill: v >= 0 ? "#E3B94C" : "#2CC2B2", class: "bar", style: "--d:" + k * 18 + "ms" })); });
       s.append(svg("line", { x1: 8, x2: 472, y1: 110, y2: 110, stroke: "#C3CDDD", opacity: .4 }));
-      box.append(s, el("p", { class: "cap", text: real ? "96 of the 1,536 numbers of the last photo you analysed" : "An illustration. Analyse a photo and its own numbers appear here." }));
+      box.append(s, el("p", { class: "cap", text: real ? "Some of the 256 numbers of the last photo you analysed" : "An illustration. Analyse a photo and its own numbers appear here." }));
     } else if (i === 2) {
       const s = svg("svg", { viewBox: "0 0 480 320", class: "hv-svg" });
       if (atlasD) {
@@ -197,16 +264,26 @@ registerScreen("how", (() => {
       } else s.append(svg("text", { x: 240, y: 160, "text-anchor": "middle", fill: "#C3CDDD", text: "Loading the map…" }));
       box.append(s, el("p", { class: "cap", text: (current && current.atlas ? "Your last photo among " : "A sample of ") + "the collection; each point is an object" }));
     } else if (i === 3) {
-      const g = current && current.guesses && current.guesses.era, agree = g ? g.agree : 4, val = g ? g.value : "New Kingdom";
-      const nbs = current && current.neighbour_periods ? current.neighbour_periods : [val, val, val, val, "Middle Kingdom"];
-      const row = el("div", { class: "votes" });
-      nbs.slice(0, 5).forEach((p, k) => row.append(el("div", { class: "vote" + (p === val ? " yes" : ""), style: "--d:" + k * 260 + "ms" }, use("ankh", "", "0 0 24 38"), el("span", { text: p }))));
-      box.append(row, el("p", { class: "tally", text: agree + " of 5 say " + val }), el("p", { class: "cap", text: g ? "From your last photo" : "An example" }));
+      const LAB = [["era", "Period"], ["type", "Object type"], ["medium", "Material"], ["site", "Findspot"]], ex = { era: ["New Kingdom", .78], type: ["statuette", .92], medium: ["faience", .85], site: ["Thebes", .31] };
+      const gs = current && current.guesses ? current.guesses : null, s = svg("svg", { viewBox: "0 0 480 230", class: "hv-svg" });
+      LAB.forEach(([k, lab], n) => {
+        const g = gs && gs[k] && gs[k].value ? gs[k] : null, val = g ? g.value : ex[k][0], p = g && g.p !== undefined ? g.p : ex[k][1], y = 18 + n * 54;
+        s.append(svg("text", { x: 10, y: y + 12, "font-size": 13, fill: "#C3CDDD", text: lab }),
+          svg("text", { x: 10, y: y + 32, "font-size": 16, "font-weight": 700, fill: "#F5EEDB", text: String(val).length > 30 ? String(val).slice(0, 29) + "\u2026" : val }),
+          svg("rect", { x: 250, y: y + 14, width: 200, height: 16, rx: 3, fill: "rgba(195,205,221,.16)" }),
+          svg("rect", { x: 250, y: y + 14, width: 200 * p, height: 16, rx: 3, fill: "#E3B94C", class: "bar", style: "--d:" + n * 200 + "ms" }),
+          svg("text", { x: 250, y: y + 8, "font-size": 12.5, fill: "#C3CDDD", text: "sure " + Math.round(p * 100) + "%" }));
+      });
+      box.append(s, el("p", { class: "tally", text: "One answer per line, and how sure the model is of it" }), el("p", { class: "cap", text: gs ? "From your last photo" : "An example" }));
     } else {
-      const F = rel.calib.fields.era, g = current && current.guesses && current.guesses.era, k = g ? g.agree : 4, acc = (F.by_k[String(k)] || { accuracy: 0.7 }).accuracy;
-      const W = 480, H = 200, bars = [1, 2, 3, 4, 5].map((n) => (F.by_k[String(n)] || { accuracy: 0 }).accuracy), s = svg("svg", { viewBox: "0 0 " + W + " " + H, class: "hv-svg" });
-      bars.forEach((v, n) => { const x = 50 + n * 80, h = v * 130; s.append(svg("rect", { x, y: 160 - h, width: 56, height: h, fill: n + 1 === k ? "#E3B94C" : "#3A72D6", class: "bar", style: "--d:" + n * 150 + "ms" }), svg("text", { x: x + 28, y: 152 - h, "text-anchor": "middle", fill: "#F5EEDB", "font-size": 15, "font-weight": 700, text: Math.round(v * 100) + "%" }), svg("text", { x: x + 28, y: 182, "text-anchor": "middle", fill: "#C3CDDD", "font-size": 14, text: (n + 1) + " of 5" })); });
-      box.append(s, el("p", { class: "tally", text: "When " + k + " of 5 agree, the period was right " + Math.round(acc * 100) + "% of the time" }), el("p", { class: "cap", text: "Measured on later acquisitions, not guessed" }));
+      const H = rel && rel.heads, key = "era", g = current && current.guesses && current.guesses[key] && current.guesses[key].value ? current.guesses[key] : null;
+      const conf = H && H.confidence ? H.confidence[key] || [] : [], W = 480, Hh = 220, s = svg("svg", { viewBox: "0 0 " + W + " " + Hh, class: "hv-svg" });
+      const BIN = ["<30", "30", "40", "50", "60", "70", "80", "90+"], cur = g ? Math.min(7, Math.max(0, g.p < 0.3 ? 0 : Math.floor(g.p * 10) - 2)) : 5;
+      conf.forEach((c, n) => { const x = 28 + n * 55, h = c.acc * 130; s.append(svg("rect", { x, y: 160 - h, width: 40, height: h, fill: n === cur ? "#E3B94C" : "#3A72D6", class: "bar", style: "--d:" + n * 120 + "ms" }),
+        svg("text", { x: x + 20, y: 152 - h, "text-anchor": "middle", fill: "#F5EEDB", "font-size": 14, "font-weight": 700, text: Math.round(c.acc * 100) + "%" }), svg("text", { x: x + 20, y: 182, "text-anchor": "middle", fill: "#F5EEDB", "font-size": 13, text: BIN[n] })); });
+      s.append(svg("text", { x: W / 2, y: 206, "text-anchor": "middle", fill: "#C3CDDD", "font-size": 13, text: "how sure the model says it is (%)" }));
+      const acc = conf[cur] ? Math.round(conf[cur].acc * 100) : 70;
+      box.append(s, el("p", { class: "tally", text: "When the period answer is about " + (cur === 0 ? "under 30" : BIN[cur].replace("+", "")) + "% sure, it was right " + acc + "% of the time" }), el("p", { class: "cap", text: "Measured on objects the models had never seen, not guessed" }));
     }
     return box;
   }

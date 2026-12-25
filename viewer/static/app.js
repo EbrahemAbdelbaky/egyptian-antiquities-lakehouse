@@ -466,6 +466,8 @@ function render(d, sample) {
   $("caution").textContent = forced ? "The viewer\u2019s Egyptian check said this is not an Egyptian museum piece, and you asked for the analysis anyway. Read every line below as a guess about a photo the viewer was not built for." : g ? "The viewer says this is an Egyptian museum piece, but nothing in the collection looks much like it, so treat every line below as weak." : "This photo is unlike the collection, so treat every line below as weak.";
   $("caution").hidden = !weak; $("results").classList.toggle("weak", weak);
   $("results").classList.toggle("gated", gated); holdPanel(g);
+  { const own = d.verdict.kind === "exact";                      // a photo from the collection: show its record only, no prediction, no look-alikes
+    for (const id of ["guessBlock", "nbBlock", "whereBlock", "whyBlock"]) { const n = $(id); if (n) n.hidden = own; } if (own) $("gauge").hidden = true; }
   if (gated) {                                                 // not an Egyptian museum piece: no gauge, no guesses, no neighbours (the server sends none)
     $("gauge").hidden = true; renderQueries(); sync3D(true);
     for (const n of [$("results")]) { n.classList.remove("reveal"); void n.offsetWidth; n.classList.add("reveal"); }
@@ -566,7 +568,7 @@ function verdict(d, sample) {
       el("p", { class: "obj" }, el("a", { href: "#", class: "link" }, biText(o.title, o.title_fr))),
       el("div", {}, chip(o.museum + " · " + o.object_number), chip(o.period, o.period_fr), o.findspot ? chip(o.findspot) : null));
     box.querySelector(".link").addEventListener("click", (e) => { e.preventDefault(); openRecord(o.artifact_key); });
-    box.append(el("p", { class: "demo", text: "Its record and all its views are on the right. The five objects most like it follow." }));
+    box.append(el("p", { class: "demo", text: "Its record and all its views are shown here. Nothing is predicted for a piece that is already known; ask about it below." }));
   } else {
     const head = { strong: "A very close match", good: "A close match", similar: "Similar objects found", unusual: "This photo is unlike the collection" }[v.kind];
     const body = {
@@ -642,7 +644,7 @@ function meter(acc, idx, what) {
     el("div", { class: "lvl " + r.lvl }, el("b", { text: LEVEL[r.lvl] }), pct === null ? " · no test figure for this one" : " · right " + pct + "% in our tests" + (what ? " (" + what + ")" : ""))) };
 }
 /* the closest objects as evidence, one short phrase */
-const agreeText = (g) => g.with_value ? g.agree + " of " + g.with_value + " closest object" + (g.with_value === 1 ? "" : "s") + " with a record agree" : "no closest object has a record";
+const agreeText = (g) => g.source === "model" && g.with_value === undefined ? "" : g.with_value ? g.agree + " of " + g.with_value + " closest object" + (g.with_value === 1 ? "" : "s") + " with a record agree" : "no closest object has a record";
 
 /* one line of the answer, the same layout for every line: label, value (and what else it considered), rating */
 function lineRow(label, value, small, acc, idx, isEra) {
@@ -654,7 +656,7 @@ function lineRow(label, value, small, acc, idx, isEra) {
 }
 function modelRow(label, g, idx, isEra) {
   const more = g.top.slice(1).map((x) => x.value + " " + Math.round(x.p * 100) + "%").join(", ");
-  return lineRow(label, g.value, Math.round(g.p * 100) + "% sure" + (more ? " · then " + more : "") + " · " + agreeText(g), g.measured_accuracy, idx, isEra);
+  return lineRow(label, g.value, Math.round(g.p * 100) + "% sure" + (more ? " · then " + more : "") + (agreeText(g) ? " · " + agreeText(g) : ""), g.measured_accuracy, idx, isEra);
 }
 
 function guesses(d) {
