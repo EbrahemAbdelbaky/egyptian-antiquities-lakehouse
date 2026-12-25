@@ -1,5 +1,8 @@
 # Egyptian Antiquities Provenance Lakehouse - project map
 
+> Note: this map describes the full working folder. Earlier-stage experiment scripts listed below (image-model and gate experiments) are not part of this repository; the scripts included here are the ones in `assistant/`, `data_pipeline/` and `viewer/`.
+
+
 Updated on 4 December 2026 after the image-model work and the clean-up. It describes what is where **today**. Old versions that
 have a newer copy were removed (to the Recycle Bin) on 4 December; nothing in this file refers to them any more.
 

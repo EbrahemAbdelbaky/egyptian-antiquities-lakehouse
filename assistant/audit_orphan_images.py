@@ -1,6 +1,6 @@
-r"""Audit-OrphanImages.py - which photo files on disk are NOT linked to a collection object?  (read-only: nothing is moved or deleted)
+r"""audit_orphan_images.py - which photo files on disk are NOT linked to a collection object?  (read-only: nothing is moved or deleted)
 
-  py -3.14 Audit-OrphanImages.py
+  py -3.14 audit_orphan_images.py
 
 Compares every .jpg under D:\data\bronze\images and D:\data\bronze\images_extra with the 'path' column of image_manifest.csv.
   orphan   = a file on disk that no manifest row points to

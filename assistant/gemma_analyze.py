@@ -6,7 +6,7 @@ r"""gemma_analyze.py - the assistant's photo step done by Gemma alone (no DINOv2
 2. Closest objects  Gemma's vision tower gives the photo a fingerprint; the 5 closest OBJECTS of the collection (by their closest photo) are returned.
 3. Verdict          "exact" when the closest photo is so close that it is almost surely the same object (cut-off measured on VALIDATION photos).
 
-Needs: D:\data\gemma_index\gemma_index.npz (Build-GemmaIndex.py), the model server running (model_server.py, for the Egyptian check; without it the
+Needs: D:\data\gemma_index\gemma_index.npz (build_gemma_index.py), the model server running (model_server.py, for the Egyptian check; without it the
 check is off and every photo is passed on), and the calibration file gemma_calib.json written by:
     py -3.14 gemma_analyze.py --fit            (reads the index, writes D:\data\gemma_index\gemma_calib.json, takes a minute)
 Quick test:
@@ -34,7 +34,7 @@ SPLITS = str(HERE / "data" / "splits.csv")
 GOLD = r"C:\Users\ebrahem\OneDrive\Desktop\egyptain lakehouse\2_Flattened_Gold_Layer_Dataset\gold_flat_artifact.csv"
 SERVER = "http://127.0.0.1:8770/generate"
 GATE_PROMPT = ("<image>\nThis is a photograph of an ancient museum object. Which ancient culture made it? "
-               "Answer with one word only: Egyptian, Greek, Roman, Etruscan, NearEastern or Other.")   # the way of asking that won (Eval-GatePrompts.py, 'culture')
+               "Answer with one word only: Egyptian, Greek, Roman, Etruscan, NearEastern or Other.")   # the way of asking that won (eval_gate_prompts.py, 'culture')
 
 
 def l2(x):
@@ -43,7 +43,7 @@ def l2(x):
 
 
 class Cleaner:
-    """centre (and optionally whiten) a fingerprint, learned from TRAIN photos only - the same cleaning Eval-GemmaIdentify.py tested"""
+    """centre (and optionally whiten) a fingerprint, learned from TRAIN photos only - the same cleaning eval_gemma_identify.py tested"""
 
     def __init__(self, X, kind, dims=256):
         self.kind = kind
@@ -163,10 +163,10 @@ class GemmaAnalyzer:
             print("assistant heads: loaded (Egyptian check + era / type / site / material)", flush=True)
         except Exception as e:
             print("assistant heads: not used (%s: %s). Run  py -3.14 assistant_heads.py all" % (type(e).__name__, str(e)[:120]), flush=True)
-        self.clf = None                                               # the Egyptian check learned on Gemma's fingerprint (Train-GemmaGate.py); without it the language model is asked
+        self.clf = None                                               # the Egyptian check learned on Gemma's fingerprint (train_gemma_gate.py); without it the language model is asked
         cp = Path(index).parent / "gate_clf.json"
         c = json.load(open(cp)) if cp.exists() else {}
-        if c.get("use"):                                              # used only when it was measured better than the language model's own question (set by hand, after Eval-GateMix.py)
+        if c.get("use"):                                              # used only when it was measured better than the language model's own question (set by hand, after eval_gate_mix.py)
             self.clf = (np.asarray(c["coef"], np.float32), float(c["intercept"]), float(c["threshold"]))
 
     # --- the fingerprint of a photo

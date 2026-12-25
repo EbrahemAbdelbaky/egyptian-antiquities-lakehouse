@@ -1,13 +1,13 @@
-r"""Eval-GateRules.py - combine the two ways of asking, using answers that are already saved (no server, no GPU, a few seconds).
+r"""eval_gate_rules.py - combine the two ways of asking, using answers that are already saved (no server, no GPU, a few seconds).
 
 Uses the photos of the first half that both ways of asking have answered:
-  gate_eval_answers.csv     the Yes/No question (Eval-GemmaGate.py)
-  gate_prompts_answers.csv  the culture question (Eval-GatePrompts.py, prompt "culture")
+  gate_eval_answers.csv     the Yes/No question (eval_gemma_gate.py)
+  gate_prompts_answers.csv  the culture question (eval_gate_prompts.py, prompt "culture")
 Rules compared (all fixed in advance, no number is tuned):
   yes/no alone | culture alone | both agree (Yes AND Egyptian) | either says so (Yes OR Egyptian)
 Also shows what the culture question answers for the Egyptian photos it did not accept.
 
-  py -3.14 Eval-GateRules.py
+  py -3.14 eval_gate_rules.py
 """
 import math
 from pathlib import Path

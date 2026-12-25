@@ -1,11 +1,11 @@
-r"""Eval-GateMix.py - can the learned check (Train-GemmaGate.py) and the language model's question ("which culture made it?") work together?
+r"""eval_gate_mix.py - can the learned check (train_gemma_gate.py) and the language model's question ("which culture made it?") work together?
 
-Each web photo has two signals: the learned check's score, and the language model's answer to the culture question (Eval-GatePrompts.py wrote them).
+Each web photo has two signals: the learned check's score, and the language model's answer to the culture question (eval_gate_prompts.py wrote them).
 Five rules are compared. The cut-off of each rule is chosen on the FIRST half of the web photos only (the photos that have a culture answer);
 every number reported is from the SECOND half, which chose nothing.
 
     cd D:\gold_app\assistant
-    py -3.14 Eval-GateMix.py
+    py -3.14 eval_gate_mix.py
 Writes D:\data\gemma_index\gate_mix_report.txt
 """
 import hashlib
@@ -26,7 +26,7 @@ log = log.copy()
 log["is_egypt"] = log["group"].str.startswith("web_egypt")
 log["half"] = log["local_path"].map(lambda p: int(hashlib.md5(Path(p).name.encode()).hexdigest()[:8], 16) % 2)
 
-sc = pd.read_csv(OUT / "gate_scores.csv", dtype={"local_path": str})              # written by Train-GemmaGate.py
+sc = pd.read_csv(OUT / "gate_scores.csv", dtype={"local_path": str})              # written by train_gemma_gate.py
 score = dict(zip(sc["local_path"], sc["s"].astype(float)))
 ans = pd.read_csv(OUT / "gate_prompts_answers.csv", dtype=str).fillna("")
 ans = ans[ans["prompt"] == "culture"].drop_duplicates("local_path").set_index("local_path")["text"]

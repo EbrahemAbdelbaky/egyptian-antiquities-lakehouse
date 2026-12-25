@@ -1,6 +1,6 @@
-r"""Add-GemmaIndex.py - add the photos that are in the Parquet file but not yet in gemma_index.npz (no full rebuild).
+r"""add_gemma_index.py - add the photos that are in the Parquet file but not yet in gemma_index.npz (no full rebuild).
 
-  py -3.14 Add-GemmaIndex.py
+  py -3.14 add_gemma_index.py
 Appends the new photos at the END of D:\data\gemma_index\gemma_index.npz (the file is replaced in place; the order of the old rows does not change).
 """
 import io, os, sys, time

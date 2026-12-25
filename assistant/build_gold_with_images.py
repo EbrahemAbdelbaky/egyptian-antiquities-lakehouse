@@ -1,5 +1,5 @@
 """
-Build-GoldWithImages.py
+build_gold_with_images.py
 One Parquet file = the flat gold layer (all 69,250 objects) + the photos of every object that has some.
 
 Join (the only correct one):   gold.museum_name.lower() + ":" + gold.source_key  ==  image_manifest.card_id
@@ -14,7 +14,7 @@ Rules
   * Everything is written to D: only (default D:\\data\\gold_with_images). Nothing goes to C:.
 
 Run (Windows, from D:\\gold_app\\assistant):
-    py -3.14 Build-GoldWithImages.py
+    py -3.14 build_gold_with_images.py
 Options: --limit N (first N objects, for a quick test), --max-side 448, --quality 90, --workers 4
 """
 import argparse, hashlib, io, os, sys, time, json

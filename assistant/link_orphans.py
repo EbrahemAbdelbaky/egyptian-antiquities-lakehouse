@@ -1,11 +1,11 @@
-r"""Link-Orphans.py - make every photo file in D:\data\bronze\images belong to a collection object.
+r"""link_orphans.py - make every photo file in D:\data\bronze\images belong to a collection object.
 
-Reads D:\data\gemma_index\orphan_images.csv (made by Audit-OrphanImages.py) and does two things:
+Reads D:\data\gemma_index\orphan_images.csv (made by audit_orphan_images.py) and does two things:
   1. orphan photos whose object IS in the gold table  -> added to image_manifest.csv (appended at the end, same rules as imagelib.py:
      readable, not a placeholder, Met/Cleveland shown only when the object is flagged open in gold). The manifest file is replaced in place.
   2. orphan photos whose object is NOT in the gold table -> MOVED (not deleted) to D:\data\bronze\images_unlinked\<museum>\
 
-  py -3.14 Link-Orphans.py            (a minute or two)
+  py -3.14 link_orphans.py            (a minute or two)
 """
 import hashlib
 import shutil
@@ -78,4 +78,4 @@ for r in out.itertuples(index=False):
     shutil.move(str(src), str(dst))
     moved += 1
 print(f"moved {moved} photos to {UNLINKED}", flush=True)
-print("next:  py -3.14 Build-GoldWithImages.py   then   py -3.14 Verify-GoldWithImages.py   then   py -3.14 Add-GemmaIndex.py")
+print("next:  py -3.14 build_gold_with_images.py   then   py -3.14 verify_gold_with_images.py   then   py -3.14 add_gemma_index.py")

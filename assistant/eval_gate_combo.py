@@ -1,4 +1,4 @@
-r"""Eval-GateCombo.py - can the photo's closeness to the collection make the Egyptian check stricter?
+r"""eval_gate_combo.py - can the photo's closeness to the collection make the Egyptian check stricter?
 
 Gemma alone (the Yes/No question) accepts most Egyptian photos but also lets many other photos through. This script adds a second signal:
 how close the photo is to the nearest object of the collection (the same fingerprint the Identify step uses).
@@ -7,8 +7,8 @@ Step 1 (needs the GPU, stop model_server.py first): the closeness of every web-t
 Step 2 (no GPU): the web photos are split in two halves by a fixed rule (md5 of the file name). Cut-offs are chosen on the first half ONLY;
         every number reported is from the second half, which was not used to choose anything.
 
-  py -3.14 Eval-GateCombo.py                 both steps
-  py -3.14 Eval-GateCombo.py --analyze-only  step 2 only
+  py -3.14 eval_gate_combo.py                 both steps
+  py -3.14 eval_gate_combo.py --analyze-only  step 2 only
 Writes gate_combo_report.txt in D:\data\gemma_index.
 """
 import argparse

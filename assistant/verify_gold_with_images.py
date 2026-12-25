@@ -1,5 +1,5 @@
 """Re-checks an existing gold_flat_with_images.parquet without rebuilding it.
-Run: py -3.14 Verify-GoldWithImages.py   (reads/writes D:\\data\\gold_with_images)"""
+Run: py -3.14 verify_gold_with_images.py   (reads/writes D:\\data\\gold_with_images)"""
 import io, os, sys
 import pyarrow.parquet as pq
 from PIL import Image

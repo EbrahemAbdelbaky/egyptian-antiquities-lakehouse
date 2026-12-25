@@ -1,4 +1,4 @@
-r"""Train-GemmaGate.py - the Egyptian check as a small classifier on Gemma's own photo fingerprint (no DINOv2, no CLIP).
+r"""train_gemma_gate.py - the Egyptian check as a small classifier on Gemma's own photo fingerprint (no DINOv2, no CLIP).
 (Version 2: on the RAW fingerprint of 2,560 numbers. Version 1 used the 256 whitened numbers tuned for finding the same object and reached only
  accepts 56.3% / rejects 67.5% on the second half.)
 
@@ -12,7 +12,7 @@ This learns the same decision from labelled photos, on the same fingerprint the 
 
 Needs the graphics card for speed: stop model_server.py first (or add --cpu, much slower). It can be stopped and started again.
     cd D:\gold_app\assistant
-    py -3.14 Train-GemmaGate.py
+    py -3.14 train_gemma_gate.py
 Writes  D:\data\gemma_index\gate_clf.json  and  gate_clf_report.txt
 """
 import argparse
@@ -139,7 +139,7 @@ ba, C, thr, clf = best
 d1 = web[(web.half == 1) & web["local_path"].isin(have)]
 s1 = clf.decision_function(feat(list(d1["local_path"])))
 allw = [p for p in web["local_path"] if p in have]
-pd.DataFrame({"local_path": allw, "s": clf.decision_function(feat(allw))}).to_csv(out / "gate_scores.csv", index=False)      # the score of every web photo (Eval-GateMix.py reads it)
+pd.DataFrame({"local_path": allw, "s": clf.decision_function(feat(allw))}).to_csv(out / "gate_scores.csv", index=False)      # the score of every web photo (eval_gate_mix.py reads it)
 e1 = d1["is_egypt"].values
 acc_e, rej_o = int((s1[e1] >= thr).sum()), int((s1[~e1] < thr).sum())
 L = ["Egyptian check on Gemma's fingerprint (logistic regression, C=%g)  %s" % (C, time.strftime("%Y-%m-%d %H:%M")),

@@ -1,4 +1,4 @@
-r"""Eval-GemmaIdentify.py - how good are Gemma's photo fingerprints at finding the right objects? (and how do they compare with DINOv2?)
+r"""eval_gemma_identify.py - how good are Gemma's photo fingerprints at finding the right objects? (and how do they compare with DINOv2?)
 
 Two tests, both on the one-file dataset's photos and the project's frozen lot split:
   A. SAME OBJECT   a photo of an object that has 2+ photos is the query; every other photo is the gallery.
@@ -12,8 +12,8 @@ Two tests, both on the one-file dataset's photos and the project's frozen lot sp
 Variants of the fingerprint (pre/post = which layer, raw / centred / whitened = how it is cleaned using TRAIN photos only; dino = the
 project's DINOv2 if its files are found). The best variant is chosen on the VALIDATION split (B, era@5); its TEST numbers are the ones to quote.
 
-  py -3.14 Eval-GemmaIdentify.py                       (uses D:\data\gemma_index\gemma_index.npz)
-  py -3.14 Eval-GemmaIdentify.py --index D:\data\gemma_index_test\gemma_index.npz --queries 500     (quick trial)
+  py -3.14 eval_gemma_identify.py                       (uses D:\data\gemma_index\gemma_index.npz)
+  py -3.14 eval_gemma_identify.py --index D:\data\gemma_index_test\gemma_index.npz --queries 500     (quick trial)
 Writes eval_report.txt and eval_results.csv next to the index.
 """
 import argparse

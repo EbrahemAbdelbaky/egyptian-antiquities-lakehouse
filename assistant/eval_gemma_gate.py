@@ -1,4 +1,4 @@
-r"""Eval-GemmaGate.py - can Gemma itself tell an Egyptian museum piece from anything else?
+r"""eval_gemma_gate.py - can Gemma itself tell an Egyptian museum piece from anything else?
 
 An EXTERNAL web test (Wikimedia Commons visitor photos, D:\data\gate\web):
     web_egypt_*   Egyptian pieces         -> right answer Yes   ("accepted")
@@ -7,8 +7,8 @@ minus the 50 photos in web_exclude.csv (too close to training photos). Every pho
 python model_server.py --adapter ... --port 8770) with the question in gemma_analyze.GATE_PROMPT; the first word of the answer decides.
 No cut-off is tuned on this set: the question is fixed before the test.
 
-  py -3.14 Eval-GemmaGate.py --per-group 40          quick (about 500 photos)
-  py -3.14 Eval-GemmaGate.py                          all (about 2,850 photos, 1-2 hours; can be stopped and restarted)
+  py -3.14 eval_gemma_gate.py --per-group 40          quick (about 500 photos)
+  py -3.14 eval_gemma_gate.py                          all (about 2,850 photos, 1-2 hours; can be stopped and restarted)
 Writes gate_eval_answers.csv (one row per photo, kept between runs) and gate_eval_report.txt in D:\data\gemma_index.
 """
 import argparse

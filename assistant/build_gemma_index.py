@@ -1,10 +1,10 @@
-r"""Build-GemmaIndex.py - the photo index made with Gemma's own vision tower (no DINOv2, no CLIP).
+r"""build_gemma_index.py - the photo index made with Gemma's own vision tower (no DINOv2, no CLIP).
 
 Reads the photos from the one-file dataset (gold_flat_with_images.parquet), gives every photo a fingerprint with gemma_vision.VisionEncoder,
 and saves them in D:\data\gemma_index. It can be stopped (Ctrl+C) and started again: finished parts are kept.
 
-  py -3.14 Build-GemmaIndex.py --limit 200          quick trial (200 photos), writes to D:\data\gemma_index_test
-  py -3.14 Build-GemmaIndex.py                      everything (80,807 photos)
+  py -3.14 build_gemma_index.py --limit 200          quick trial (200 photos), writes to D:\data\gemma_index_test
+  py -3.14 build_gemma_index.py                      everything (80,807 photos)
 Options: --soft 280 (soft tokens per photo: 70/140/280/560/1120), --batch 8, --part 2000 (photos per saved part)
 
 Output  D:\data\gemma_index\gemma_index.npz:

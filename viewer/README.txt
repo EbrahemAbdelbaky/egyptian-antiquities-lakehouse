@@ -43,7 +43,7 @@ WHERE EACH ANSWER COMES FROM
   Five closest objects     Gemma's vision tower gives one fingerprint per photo; the search is by cosine similarity over the photos of the
                            collection. The closeness scale is Gemma's own, so the "same object" bands are five bands with the same number
                            of photos in each (from retrieval_gemma_per_query.csv).
-  Egyptian check           Gemma's own culture question (and the small learned check from Train-GemmaGate.py when its file exists). Two answers
+  Egyptian check           Gemma's own culture question (and the small learned check from train_gemma_gate.py when its file exists). Two answers
                            only. For a photo that is not Egyptian the Viewer shows no period, guesses, neighbours or story, plus a button
                            "Analyse it anyway". A photo already in the collection is simply "Egyptian: it comes from our collection".
   Guesses                  The vote of the 5 closest objects. The site is always worded "closest to", never as a finding.

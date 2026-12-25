@@ -1,13 +1,13 @@
-r"""Eval-GatePrompts.py - which way of asking Gemma "is this Egyptian?" works best?
+r"""eval_gate_prompts.py - which way of asking Gemma "is this Egyptian?" works best?
 
-Two ways of asking are tried on the FIRST HALF of the web photos only (the halves are the ones Eval-GateCombo.py uses: md5 of the file name, even = first half).
+Two ways of asking are tried on the FIRST HALF of the web photos only (the halves are the ones eval_gate_combo.py uses: md5 of the file name, even = first half).
 The second half stays untouched, so the way that wins here can be measured once, fairly, on the second half (--half 1 --only <id>).
   culture   "Which ancient culture made it? Egyptian / Greek / Roman / Etruscan / NearEastern / Other"   (Egyptian = accept)
   strict    a stricter Yes/No question that says other ancient cultures are NOT Egyptian
 
-  py -3.14 Eval-GatePrompts.py                    first half, up to 60 photos per group, both ways (about 25 min); model_server.py must be running
-  py -3.14 Eval-GatePrompts.py --per-group 0      the whole first half
-  py -3.14 Eval-GatePrompts.py --half 1 --per-group 0 --only culture     the final measurement on the second half (do this once)
+  py -3.14 eval_gate_prompts.py                    first half, up to 60 photos per group, both ways (about 25 min); model_server.py must be running
+  py -3.14 eval_gate_prompts.py --per-group 0      the whole first half
+  py -3.14 eval_gate_prompts.py --half 1 --per-group 0 --only culture     the final measurement on the second half (do this once)
 Answers are kept in D:\data\gemma_index\gate_prompts_answers.csv (restart safe); the report is gate_prompts_report.txt.
 """
 import argparse

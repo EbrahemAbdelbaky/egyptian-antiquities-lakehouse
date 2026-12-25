@@ -1,6 +1,6 @@
-r"""Build-GemmaViewerData.py - the data the Viewer needs, made from Gemma's photo index (no DINOv2, no CLIP).
+r"""build_gemma_viewer_data.py - the data the Viewer needs, made from Gemma's photo index (no DINOv2, no CLIP).
 
-Reads   D:\data\gemma_index\gemma_index.npz  (made by Build-GemmaIndex.py) and gemma_calib.json (the cleaning chosen on validation),
+Reads   D:\data\gemma_index\gemma_index.npz  (made by build_gemma_index.py) and gemma_calib.json (the cleaning chosen on validation),
         the photo manifest, Gold, and data\splits.csv.
 Writes  D:\data\gemma_index\viewer\
           gemma_fp.npz                       one cleaned fingerprint per photo (same order as the index)
@@ -11,7 +11,7 @@ Writes  D:\data\gemma_index\viewer\
 Every number is measured here, on photos of objects the whitening was NOT fitted on (split != train), and printed.
 
     cd D:\gold_app\assistant
-    py -3.14 Build-GemmaViewerData.py
+    py -3.14 build_gemma_viewer_data.py
 """
 import json
 import os

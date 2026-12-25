@@ -502,7 +502,7 @@ class Engine:
             verdict = dict(kind=kind, sim=top1, same_object_rate=rate, n=n, band_from=lo, unusual_below=self.unusual_below)
         gate = self.gate_result(g_items, verdict["kind"], n_in=g_in, seed=g_seed)
         if Handler.gemma is not None and data is not None:                  # the Egyptian check of the Identify screen is Gemma's culture question
-            r_ = Handler.gemma.egyptian_fp(q, data, top1 if (exact_key is None and sample_row is None) else 1.0)                                  # the learned check (Train-GemmaGate.py) when it exists, else the language model's question
+            r_ = Handler.gemma.egyptian_fp(q, data, top1 if (exact_key is None and sample_row is None) else 1.0)                                  # the learned check (train_gemma_gate.py) when it exists, else the language model's question
             yes_, why_ = r_ if r_ is not None else Handler.gemma.egyptian(data)
             if yes_ is not None:
                 gate = dict(gate or {})
